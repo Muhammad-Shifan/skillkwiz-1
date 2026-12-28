@@ -23,8 +23,10 @@ import type {
 
 export default function EmployerDashboard({
   initialProfile,
+  onSwitchToEmployeeLogin,
 }: {
   initialProfile: EmployerProfileData;
+  onSwitchToEmployeeLogin?: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<DashboardTab>('profile');
 
@@ -303,6 +305,33 @@ export default function EmployerDashboard({
 
   return (
     <div className="w-full max-w-[880px]">
+      {onSwitchToEmployeeLogin && (
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
+          <span className="text-xs sm:text-sm font-medium text-white/80">
+            Signed in as Employer
+          </span>
+          <button
+            type="button"
+            onClick={onSwitchToEmployeeLogin}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Switch to Employee Login</span>
+          </button>
+        </div>
+      )}
+
       <div
         role="tablist"
         aria-label="Employer dashboard sections"

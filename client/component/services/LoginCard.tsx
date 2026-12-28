@@ -13,6 +13,7 @@ import type { UserRole } from '@/component/services/types';
 
 interface LoginCardProps {
   role: UserRole;
+  resetTrigger?: number;
   onRoleChange: (newRole: UserRole) => void;
   onLoginSuccess: () => void;
   onGoToSignUp: () => void;
@@ -47,6 +48,7 @@ function EyeIcon() {
 
 export default function LoginCard({
   role,
+  resetTrigger = 0,
   onRoleChange,
   onLoginSuccess,
   onGoToSignUp,
@@ -60,6 +62,8 @@ export default function LoginCard({
 
   const [recoveryEmail, setRecoveryEmail] = useState('');
   const [recoveryOtp, setRecoveryOtp] = useState('');
+  const [previewMode, setPreviewMode] = useState(false);
+  const [previewOtp, setPreviewOtp] = useState<string | null>(null);
   const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -74,6 +78,8 @@ export default function LoginCard({
   const clearRecoveryState = () => {
     setRecoveryEmail('');
     setRecoveryOtp('');
+    setPreviewMode(false);
+    setPreviewOtp(null);
     setResetToken('');
     setNewPassword('');
     setConfirmNewPassword('');
@@ -83,6 +89,16 @@ export default function LoginCard({
     setIsSubmitting(false);
     setOtpCooldown(0);
   };
+
+  useEffect(() => {
+    if (resetTrigger === 0) return;
+    setLoginEmail('');
+    setLoginPassword('');
+    setShowPassword(false);
+    setLoginError('');
+    clearRecoveryState();
+    setAuthMode('login');
+  }, [resetTrigger]);
 
   useEffect(() => {
     if (otpCooldown <= 0) return;
@@ -110,11 +126,12 @@ export default function LoginCard({
 
   const handleRoleSwitch = (newRole: UserRole) => {
     onRoleChange(newRole);
+    setLoginEmail('');
+    setLoginPassword('');
+    setShowPassword(false);
     setLoginError('');
     clearRecoveryState();
-    if (authMode !== 'login') {
-      setAuthMode('login');
-    }
+    setAuthMode('login');
   };
 
   const handleBackToLogin = () => {
@@ -169,6 +186,8 @@ export default function LoginCard({
     }
 
     setRecoveryOtp('');
+    setPreviewMode(Boolean(result.previewMode));
+    setPreviewOtp(result.previewOtp ?? null);
     setOtpCooldown(30);
     setAuthMode('forgot-otp');
   };
@@ -217,6 +236,7 @@ export default function LoginCard({
       email: recoveryEmail,
       role,
       otp: recoveryOtp,
+      expectedOtp: previewOtp ?? undefined,
     });
     setIsSubmitting(false);
 
@@ -365,7 +385,7 @@ export default function LoginCard({
                   aria-label="Email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3.5 rounded-md bg-[#353535] text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#327cf6]"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
                 />
               </div>
             </div>
@@ -397,7 +417,7 @@ export default function LoginCard({
                   aria-label="Password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full pl-11 pr-11 py-3.5 rounded-md bg-[#353535] text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#327cf6]"
+                  className="w-full pl-11 pr-11 py-3.5 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
                 />
                 <button
                   type="button"
@@ -473,7 +493,7 @@ export default function LoginCard({
                 setRecoveryEmail(e.target.value);
                 setRecoveryError('');
               }}
-              className="w-full px-4 py-3.5 rounded-md bg-[#353535] text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#327cf6]"
+              className="w-full px-4 py-3.5 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
             />
           </div>
 
@@ -506,6 +526,30 @@ export default function LoginCard({
           >
             OTP sent to <span className="font-semibold">{maskEmail(recoveryEmail)}</span>
           </div>
+
+          {previewMode && previewOtp && (
+            <div
+              aria-live="polite"
+              className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-md bg-[#2b3445]/90 border border-white/15 text-xs text-white/90"
+            >
+              <span>
+                Preview OTP:{' '}
+                <strong className="font-mono tracking-wider text-[#50e3c2]">
+                  {previewOtp}
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setRecoveryOtp(previewOtp);
+                  setRecoveryError('');
+                }}
+                className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[#50e3c2] font-semibold transition-colors cursor-pointer"
+              >
+                Fill OTP
+              </button>
+            </div>
+          )}
 
           {recoveryError && (
             <div
@@ -541,7 +585,7 @@ export default function LoginCard({
                 setRecoveryOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
                 setRecoveryError('');
               }}
-              className="w-full px-4 py-3.5 rounded-md bg-[#353535] text-white placeholder-gray-400 text-sm tracking-widest outline-none focus:ring-2 focus:ring-[#327cf6]"
+              className="w-full px-4 py-3.5 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-sm tracking-widest outline-none focus:ring-2 focus:ring-[#50e3c2]"
             />
           </div>
 
@@ -607,7 +651,7 @@ export default function LoginCard({
                   setNewPassword(e.target.value);
                   setRecoveryError('');
                 }}
-                className="w-full pl-4 pr-11 py-3.5 rounded-md bg-[#353535] text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#327cf6]"
+                className="w-full pl-4 pr-11 py-3.5 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
               />
               <button
                 type="button"
@@ -643,7 +687,7 @@ export default function LoginCard({
                   setConfirmNewPassword(e.target.value);
                   setRecoveryError('');
                 }}
-                className="w-full pl-4 pr-11 py-3.5 rounded-md bg-[#353535] text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#327cf6]"
+                className="w-full pl-4 pr-11 py-3.5 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
               />
               <button
                 type="button"

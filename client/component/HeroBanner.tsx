@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 const slides = [
@@ -61,16 +62,21 @@ export default function HeroBanner() {
     <section className="relative w-full h-[500px] md:h-[560px] overflow-hidden bg-[#1d3557]">
       {/* Smooth Sliding Track */}
       <div
-        className="flex w-full h-full transition-transform duration-700 ease-in-out"
-        style={{ transform: `translateX(-${index * 100}%)` }}
+        className="flex w-full h-full transition-transform duration-700 ease-in-out will-change-transform"
+        style={{ transform: `translate3d(-${index * 100}%, 0, 0)` }}
       >
         {slides.map((slide, i) => (
-          <div key={i} className="relative w-full h-full flex-shrink-0">
-            {/* Background Image with cool-blue color grading */}
-            <img
+          <div key={slide.img} className="relative w-full h-full flex-shrink-0">
+            {/* Background Image with Next.js optimization and cool-blue color grading */}
+            <Image
               src={slide.img}
               alt={slide.title}
-              className="w-full h-full object-cover object-center brightness-[0.88] contrast-[1.08] saturate-[1.12]"
+              fill
+              priority={i === 0}
+              loading="eager"
+              sizes="100vw"
+              quality={80}
+              className="object-cover object-center brightness-[0.88] contrast-[1.08] saturate-[1.12]"
             />
 
             {/* Cool Slate-Blue Multiply Tint */}

@@ -17,6 +17,7 @@ export interface VerifyOtpParams {
   email: string;
   role: UserRole;
   otp: string;
+  expectedOtp?: string;
 }
 
 export interface ResetPasswordParams {
@@ -30,6 +31,8 @@ export interface AuthRecoveryResult {
   ok: boolean;
   message?: string;
   resetToken?: string;
+  previewMode?: boolean;
+  previewOtp?: string;
 }
 
 export function maskEmail(email: string): string {
@@ -53,7 +56,7 @@ export async function requestPasswordOtp({
     return { ok: false, message: 'Please enter a valid email address.' };
   }
 
-  await delay(300);
+  await delay(250);
 
   if (
     normalized.endsWith('.invalid') ||
@@ -66,12 +69,18 @@ export async function requestPasswordOtp({
     };
   }
 
-  return { ok: true };
+  const previewMode = !process.env.NEXT_PUBLIC_OTP_PROVIDER_ENABLED;
+  const previewOtp = previewMode
+    ? Math.floor(100000 + Math.random() * 900000).toString()
+    : undefined;
+
+  return { ok: true, previewMode, previewOtp };
 }
 
 export async function verifyPasswordOtp({
   email,
   otp,
+  expectedOtp,
 }: VerifyOtpParams): Promise<AuthRecoveryResult> {
   if (!email.trim() || !EMAIL_REGEX.test(email.trim())) {
     return { ok: false, message: 'Invalid email address.' };
@@ -81,7 +90,14 @@ export async function verifyPasswordOtp({
     return { ok: false, message: 'Please enter a valid 6-digit OTP.' };
   }
 
-  await delay(300);
+  await delay(250);
+
+  if (expectedOtp && otp !== expectedOtp) {
+    return {
+      ok: false,
+      message: 'Incorrect OTP. Please check the code and try again.',
+    };
+  }
 
   const resetToken =
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -110,7 +126,7 @@ export async function resetPassword({
     };
   }
 
-  await delay(300);
+  await delay(250);
 
   return { ok: true };
 }

@@ -7,7 +7,12 @@ interface OtpInputRowProps {
   label: string;
   value: string;
   isVerified: boolean;
+  isVerifying?: boolean;
+  isResending?: boolean;
   cooldown: number;
+  statusMessage?: string;
+  previewMode?: boolean;
+  previewOtp?: string | null;
   error?: string;
   onChange: (digits: string) => void;
   onVerify: () => void;
@@ -31,7 +36,12 @@ export default function OtpInputRow({
   label,
   value,
   isVerified,
+  isVerifying = false,
+  isResending = false,
   cooldown,
+  statusMessage,
+  previewMode = false,
+  previewOtp = null,
   error,
   onChange,
   onVerify,
@@ -75,7 +85,7 @@ export default function OtpInputRow({
 
   return (
     <div className="mt-2.5">
-      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-md bg-[#353535] px-3 py-2 focus-within:ring-2 focus-within:ring-[#50e3c2]">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-md bg-[#353535] border border-white/10 px-3 py-2 focus-within:ring-2 focus-within:ring-[#50e3c2]">
         <input
           ref={inputRef}
           id={id}
@@ -84,7 +94,7 @@ export default function OtpInputRow({
           pattern="[0-9]*"
           autoComplete="one-time-code"
           maxLength={6}
-          disabled={isVerified}
+          disabled={isVerified || isVerifying}
           aria-label={label}
           placeholder="Enter 6-digit OTP"
           value={value}
@@ -97,6 +107,7 @@ export default function OtpInputRow({
         {isVerified ? (
           <span
             role="status"
+            aria-live="polite"
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#166534]/60 text-[#4ade80] text-xs font-semibold whitespace-nowrap flex-shrink-0"
           >
             <svg
@@ -115,25 +126,57 @@ export default function OtpInputRow({
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               type="button"
+              disabled={isVerifying || isResending}
               onClick={onVerify}
-              className="px-3 py-1 rounded bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] hover:opacity-95 text-white text-xs font-semibold transition-opacity cursor-pointer whitespace-nowrap"
+              className="px-3 py-1 rounded bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] hover:opacity-95 disabled:opacity-60 text-white text-xs font-semibold transition-opacity cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
             >
-              Verify OTP
+              {isVerifying ? 'Verifying...' : 'Verify OTP'}
             </button>
             <button
               type="button"
-              disabled={cooldown > 0}
+              disabled={cooldown > 0 || isResending || isVerifying}
               onClick={onResend}
               className="px-2 py-1 text-xs font-medium text-white/85 hover:text-[#50e3c2] disabled:text-white/40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
-              {cooldown > 0 ? `Resend (${cooldown}s)` : 'Resend'}
+              {isResending
+                ? 'Sending...'
+                : cooldown > 0
+                ? `Resend (${cooldown}s)`
+                : 'Resend'}
             </button>
           </div>
         )}
       </div>
 
+      {!isVerified && previewMode && previewOtp && (
+        <div
+          aria-live="polite"
+          className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded bg-[#2b3445]/90 border border-white/10 text-xs text-white/90"
+        >
+          <span>
+            Preview OTP:{' '}
+            <strong className="font-mono tracking-wider text-[#50e3c2]">
+              {previewOtp}
+            </strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => onChange(previewOtp)}
+            className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[#50e3c2] font-semibold transition-colors cursor-pointer"
+          >
+            Fill OTP
+          </button>
+        </div>
+      )}
+
+      {statusMessage && !error && !isVerified && (
+        <p aria-live="polite" className="text-xs text-white/75 mt-1.5">
+          {statusMessage}
+        </p>
+      )}
+
       {error && (
-        <p role="alert" className="text-xs text-[#ff8a8a] mt-1.5">
+        <p role="alert" aria-live="polite" className="text-xs text-[#ff8a8a] mt-1.5">
           {error}
         </p>
       )}

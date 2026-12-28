@@ -31,6 +31,9 @@ export default function AuthSection() {
 
   const handleRoleSwitch = (newRole: 'employee' | 'employer') => {
     setRole(newRole);
+    if (newRole === 'employee') {
+      setCompanyName('');
+    }
     clearMessages();
   };
 

@@ -17,6 +17,7 @@ import type { ServiceStep, UserRole } from '@/component/services/types';
 export default function ServicesContent() {
   const [step, setStep] = useState<ServiceStep>('login');
   const [role, setRole] = useState<UserRole>('employee');
+  const [loginResetTrigger, setLoginResetTrigger] = useState(0);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -34,12 +35,24 @@ export default function ServicesContent() {
   const [emailOtp, setEmailOtp] = useState('');
   const [emailOtpVerified, setEmailOtpVerified] = useState(false);
   const [emailOtpError, setEmailOtpError] = useState('');
+  const [emailOtpStatus, setEmailOtpStatus] = useState('');
+  const [emailOtpSending, setEmailOtpSending] = useState(false);
+  const [emailOtpVerifying, setEmailOtpVerifying] = useState(false);
+  const [emailChallengeToken, setEmailChallengeToken] = useState<string | null>(null);
+  const [emailPreviewMode, setEmailPreviewMode] = useState(false);
+  const [emailPreviewOtp, setEmailPreviewOtp] = useState<string | null>(null);
   const [emailCooldown, setEmailCooldown] = useState(0);
 
   const [phoneOtpSent, setPhoneOtpSent] = useState(false);
   const [phoneOtp, setPhoneOtp] = useState('');
   const [phoneOtpVerified, setPhoneOtpVerified] = useState(false);
   const [phoneOtpError, setPhoneOtpError] = useState('');
+  const [phoneOtpStatus, setPhoneOtpStatus] = useState('');
+  const [phoneOtpSending, setPhoneOtpSending] = useState(false);
+  const [phoneOtpVerifying, setPhoneOtpVerifying] = useState(false);
+  const [phoneChallengeToken, setPhoneChallengeToken] = useState<string | null>(null);
+  const [phonePreviewMode, setPhonePreviewMode] = useState(false);
+  const [phonePreviewOtp, setPhonePreviewOtp] = useState<string | null>(null);
   const [phoneCooldown, setPhoneCooldown] = useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -102,12 +115,59 @@ export default function ServicesContent() {
     });
   };
 
+  const resetEmailOtpState = () => {
+    setEmailOtpSent(false);
+    setEmailOtp('');
+    setEmailOtpVerified(false);
+    setEmailOtpError('');
+    setEmailOtpStatus('');
+    setEmailOtpSending(false);
+    setEmailOtpVerifying(false);
+    setEmailChallengeToken(null);
+    setEmailPreviewMode(false);
+    setEmailPreviewOtp(null);
+    setEmailCooldown(0);
+  };
+
+  const resetPhoneOtpState = () => {
+    setPhoneOtpSent(false);
+    setPhoneOtp('');
+    setPhoneOtpVerified(false);
+    setPhoneOtpError('');
+    setPhoneOtpStatus('');
+    setPhoneOtpSending(false);
+    setPhoneOtpVerifying(false);
+    setPhoneChallengeToken(null);
+    setPhonePreviewMode(false);
+    setPhonePreviewOtp(null);
+    setPhoneCooldown(0);
+  };
+
   const handleRoleChange = (newRole: UserRole) => {
     setRole(newRole);
     setRegErrors({});
+    setCompanyName('');
+    setAuthorizedToPay('');
+    setAuthorizationDetails('');
+    setDepartment('');
+    setResumeFile(null);
+    if (photoPreviewUrl) {
+      URL.revokeObjectURL(photoPreviewUrl);
+    }
+    setPhotoFile(null);
+    setPhotoPreviewUrl(null);
+    resetEmailOtpState();
+    resetPhoneOtpState();
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    if (photoInputRef.current) {
+      photoInputRef.current.value = '';
+    }
   };
 
-  const handleGetEmailOtp = () => {
+  const handleGetEmailOtp = async () => {
+    if (emailOtpSending) return;
     if (!regEmail.trim() || !EMAIL_REGEX.test(regEmail.trim())) {
       setRegErrors((prev) => ({
         ...prev,
@@ -116,22 +176,75 @@ export default function ServicesContent() {
       return;
     }
     clearRegError('email');
-    setEmailOtpSent(true);
     setEmailOtpError('');
-    setEmailCooldown(30);
+    setEmailOtpSending(true);
+    try {
+      const res = await fetch('/api/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel: 'email', target: regEmail.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setRegErrors((prev) => ({
+          ...prev,
+          email: data.message || 'Failed to send email OTP.',
+        }));
+        return;
+      }
+      setEmailOtpSent(true);
+      setEmailOtp('');
+      setEmailChallengeToken(data.challengeToken ?? null);
+      setEmailPreviewMode(data.mode === 'preview');
+      setEmailPreviewOtp(data.previewOtp ?? null);
+      setEmailOtpStatus(data.message || 'OTP sent to your email.');
+      setEmailCooldown(30);
+    } catch {
+      setRegErrors((prev) => ({
+        ...prev,
+        email: 'Network error while sending email OTP.',
+      }));
+    } finally {
+      setEmailOtpSending(false);
+    }
   };
 
-  const handleVerifyEmailOtp = () => {
+  const handleVerifyEmailOtp = async () => {
+    if (emailOtpVerifying) return;
     if (!/^\d{6}$/.test(emailOtp)) {
       setEmailOtpError('Please enter a valid 6-digit OTP.');
       return;
     }
     setEmailOtpError('');
-    setEmailOtpVerified(true);
-    clearRegError('email');
+    setEmailOtpVerifying(true);
+    try {
+      const res = await fetch('/api/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel: 'email',
+          target: regEmail.trim(),
+          otp: emailOtp,
+          challengeToken: emailChallengeToken,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.verified) {
+        setEmailOtpError(data.message || 'Invalid OTP. Please try again.');
+        return;
+      }
+      setEmailOtpVerified(true);
+      setEmailOtpStatus('');
+      clearRegError('email');
+    } catch {
+      setEmailOtpError('Network error while verifying email OTP.');
+    } finally {
+      setEmailOtpVerifying(false);
+    }
   };
 
-  const handleGetPhoneOtp = () => {
+  const handleGetPhoneOtp = async () => {
+    if (phoneOtpSending) return;
     if (phone.replace(/\D/g, '').length < 10) {
       setRegErrors((prev) => ({
         ...prev,
@@ -140,19 +253,71 @@ export default function ServicesContent() {
       return;
     }
     clearRegError('phone');
-    setPhoneOtpSent(true);
     setPhoneOtpError('');
-    setPhoneCooldown(30);
+    setPhoneOtpSending(true);
+    try {
+      const res = await fetch('/api/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel: 'phone', target: phone.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setRegErrors((prev) => ({
+          ...prev,
+          phone: data.message || 'Failed to send phone OTP.',
+        }));
+        return;
+      }
+      setPhoneOtpSent(true);
+      setPhoneOtp('');
+      setPhoneChallengeToken(data.challengeToken ?? null);
+      setPhonePreviewMode(data.mode === 'preview');
+      setPhonePreviewOtp(data.previewOtp ?? null);
+      setPhoneOtpStatus(data.message || 'OTP sent to your phone.');
+      setPhoneCooldown(30);
+    } catch {
+      setRegErrors((prev) => ({
+        ...prev,
+        phone: 'Network error while sending phone OTP.',
+      }));
+    } finally {
+      setPhoneOtpSending(false);
+    }
   };
 
-  const handleVerifyPhoneOtp = () => {
+  const handleVerifyPhoneOtp = async () => {
+    if (phoneOtpVerifying) return;
     if (!/^\d{6}$/.test(phoneOtp)) {
       setPhoneOtpError('Please enter a valid 6-digit OTP.');
       return;
     }
     setPhoneOtpError('');
-    setPhoneOtpVerified(true);
-    clearRegError('phone');
+    setPhoneOtpVerifying(true);
+    try {
+      const res = await fetch('/api/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel: 'phone',
+          target: phone.trim(),
+          otp: phoneOtp,
+          challengeToken: phoneChallengeToken,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.verified) {
+        setPhoneOtpError(data.message || 'Invalid OTP. Please try again.');
+        return;
+      }
+      setPhoneOtpVerified(true);
+      setPhoneOtpStatus('');
+      clearRegError('phone');
+    } catch {
+      setPhoneOtpError('Network error while verifying phone OTP.');
+    } finally {
+      setPhoneOtpVerifying(false);
+    }
   };
 
   const handleRegisterSubmit = (e: React.FormEvent) => {
@@ -229,22 +394,30 @@ export default function ServicesContent() {
     setPhotoFile(null);
     setPhotoPreviewUrl(null);
     setRegErrors({});
-    setEmailOtpSent(false);
-    setEmailOtp('');
-    setEmailOtpVerified(false);
-    setEmailOtpError('');
-    setEmailCooldown(0);
-    setPhoneOtpSent(false);
-    setPhoneOtp('');
-    setPhoneOtpVerified(false);
-    setPhoneOtpError('');
-    setPhoneCooldown(0);
+    resetEmailOtpState();
+    resetPhoneOtpState();
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
     if (photoInputRef.current) {
       photoInputRef.current.value = '';
     }
+  };
+
+  const handleSwitchRoleLogin = (targetRole: UserRole) => {
+    handleRegisterReset();
+    setFirstName('');
+    setLastName('');
+    setCountry('');
+    setZipCode('');
+    setCentre('');
+    setDate('');
+    setTime('');
+    setScheduleErrors({});
+    setShowThankYouModal(false);
+    setRole(targetRole);
+    setLoginResetTrigger((n) => n + 1);
+    setStep('login');
   };
 
   const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -328,6 +501,7 @@ export default function ServicesContent() {
         {step === 'login' && (
           <LoginCard
             role={role}
+            resetTrigger={loginResetTrigger}
             onRoleChange={handleRoleChange}
             onLoginSuccess={() => setStep('register')}
             onGoToSignUp={() => setStep('register')}
@@ -336,6 +510,22 @@ export default function ServicesContent() {
 
         {step === 'register' && (
           <div className="w-full max-w-[820px] rounded-lg bg-gradient-to-br from-[#374672] via-[#536084] to-[#878ea4] p-5 sm:p-10 shadow-2xl text-white">
+            <div className="flex justify-end mb-4">
+              <button
+                type="button"
+                onClick={() =>
+                  handleSwitchRoleLogin(
+                    role === 'employer' ? 'employee' : 'employer'
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {role === 'employer'
+                  ? 'Switch to Employee Login'
+                  : 'Switch to Employer Login'}
+              </button>
+            </div>
+
             <h1 className="text-2xl sm:text-[28px] font-bold text-center mb-7">
               {role === 'employee'
                 ? 'Employee Registration'
@@ -358,7 +548,7 @@ export default function ServicesContent() {
                         setFirstName(e.target.value);
                         clearRegError('firstName');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                      className="w-full px-4 py-3 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
                     />
                     {regErrors.firstName && (
                       <p role="alert" className="text-xs text-[#ff8a8a] mt-1.5">
@@ -376,7 +566,7 @@ export default function ServicesContent() {
                         setLastName(e.target.value);
                         clearRegError('lastName');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                      className="w-full px-4 py-3 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
                     />
                     {regErrors.lastName && (
                       <p role="alert" className="text-xs text-[#ff8a8a] mt-1.5">
@@ -402,7 +592,7 @@ export default function ServicesContent() {
                       setCompanyName(e.target.value);
                       clearRegError('companyName');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                    className="w-full px-4 py-3 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
                   />
                   {regErrors.companyName && (
                     <p role="alert" className="text-xs text-[#ff8a8a] mt-1.5">
@@ -416,7 +606,7 @@ export default function ServicesContent() {
                 <label htmlFor="reg-email" className="block text-xs sm:text-sm font-semibold text-white mb-2">
                   Email <span className="text-red-400">*</span>
                 </label>
-                <div className="flex rounded-md overflow-hidden bg-[#353535] focus-within:ring-2 focus-within:ring-[#50e3c2]">
+                <div className="flex rounded-md overflow-hidden bg-[#353535] border border-white/10 focus-within:ring-2 focus-within:ring-[#50e3c2]">
                   <input
                     id="reg-email"
                     type="email"
@@ -425,21 +615,20 @@ export default function ServicesContent() {
                     value={regEmail}
                     onChange={(e) => {
                       setRegEmail(e.target.value);
-                      setEmailOtpSent(false);
-                      setEmailOtp('');
-                      setEmailOtpVerified(false);
-                      setEmailOtpError('');
-                      setEmailCooldown(0);
+                      resetEmailOtpState();
                       clearRegError('email');
                     }}
                     className="min-w-0 flex-1 px-4 py-3 bg-transparent text-white placeholder-gray-400 text-xs sm:text-sm outline-none"
                   />
                   <button
                     type="button"
+                    disabled={emailOtpSending}
                     onClick={handleGetEmailOtp}
-                    className="px-3.5 sm:px-4 text-xs sm:text-sm font-medium text-white hover:text-[#50e3c2] transition-colors cursor-pointer whitespace-nowrap flex-shrink-0"
+                    className="px-3.5 sm:px-4 bg-[#2b3445] hover:bg-[#323d52] border-l border-white/10 text-xs sm:text-sm font-medium text-white hover:text-[#50e3c2] disabled:opacity-60 transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
                   >
-                    {emailOtpVerified
+                    {emailOtpSending
+                      ? 'Sending...'
+                      : emailOtpVerified
                       ? 'Verified'
                       : emailOtpSent
                       ? 'OTP Sent'
@@ -452,7 +641,12 @@ export default function ServicesContent() {
                     label="Email OTP"
                     value={emailOtp}
                     isVerified={emailOtpVerified}
+                    isVerifying={emailOtpVerifying}
+                    isResending={emailOtpSending}
                     cooldown={emailCooldown}
+                    statusMessage={emailOtpStatus}
+                    previewMode={emailPreviewMode}
+                    previewOtp={emailPreviewOtp}
                     error={emailOtpError}
                     onChange={(digits) => {
                       setEmailOtp(digits);
@@ -473,7 +667,7 @@ export default function ServicesContent() {
                 <label htmlFor="reg-phone" className="block text-xs sm:text-sm font-semibold text-white mb-2">
                   Phone <span className="text-red-400">*</span>
                 </label>
-                <div className="flex rounded-md overflow-hidden bg-[#353535] focus-within:ring-2 focus-within:ring-[#50e3c2]">
+                <div className="flex rounded-md overflow-hidden bg-[#353535] border border-white/10 focus-within:ring-2 focus-within:ring-[#50e3c2]">
                   <input
                     id="reg-phone"
                     type="tel"
@@ -483,21 +677,20 @@ export default function ServicesContent() {
                     value={phone}
                     onChange={(e) => {
                       setPhone(e.target.value.replace(/[^\d+]/g, ''));
-                      setPhoneOtpSent(false);
-                      setPhoneOtp('');
-                      setPhoneOtpVerified(false);
-                      setPhoneOtpError('');
-                      setPhoneCooldown(0);
+                      resetPhoneOtpState();
                       clearRegError('phone');
                     }}
                     className="min-w-0 flex-1 px-4 py-3 bg-transparent text-white placeholder-gray-400 text-xs sm:text-sm outline-none"
                   />
                   <button
                     type="button"
+                    disabled={phoneOtpSending}
                     onClick={handleGetPhoneOtp}
-                    className="px-3.5 sm:px-4 text-xs sm:text-sm font-medium text-white hover:text-[#50e3c2] transition-colors cursor-pointer whitespace-nowrap flex-shrink-0"
+                    className="px-3.5 sm:px-4 bg-[#2b3445] hover:bg-[#323d52] border-l border-white/10 text-xs sm:text-sm font-medium text-white hover:text-[#50e3c2] disabled:opacity-60 transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
                   >
-                    {phoneOtpVerified
+                    {phoneOtpSending
+                      ? 'Sending...'
+                      : phoneOtpVerified
                       ? 'Verified'
                       : phoneOtpSent
                       ? 'OTP Sent'
@@ -510,7 +703,12 @@ export default function ServicesContent() {
                     label="Phone OTP"
                     value={phoneOtp}
                     isVerified={phoneOtpVerified}
+                    isVerifying={phoneOtpVerifying}
+                    isResending={phoneOtpSending}
                     cooldown={phoneCooldown}
+                    statusMessage={phoneOtpStatus}
+                    previewMode={phonePreviewMode}
+                    previewOtp={phonePreviewOtp}
                     error={phoneOtpError}
                     onChange={(digits) => {
                       setPhoneOtp(digits);
@@ -584,7 +782,7 @@ export default function ServicesContent() {
                             setAuthorizationDetails(e.target.value);
                             clearRegError('authorizationDetails');
                           }}
-                          className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                          className="w-full px-4 py-3 rounded-md bg-[#353535] border border-white/10 text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
                         />
                         {regErrors.authorizationDetails && (
                           <p role="alert" className="text-xs text-[#ff8a8a] mt-1.5">
@@ -607,7 +805,7 @@ export default function ServicesContent() {
                         setDepartment(e.target.value);
                         clearRegError('department');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                      className="w-full px-4 py-3 rounded-md bg-[#353535] border border-white/10 text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
                     >
                       <option value="">Select Department</option>
                       {DEPARTMENTS.map((dept) => (
@@ -638,7 +836,7 @@ export default function ServicesContent() {
                     <button
                       type="button"
                       onClick={() => photoInputRef.current?.click()}
-                      className="w-full px-4 py-3 rounded-md bg-[#353535] hover:bg-[#404040] text-white text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                      className="w-full px-4 py-3 rounded-md bg-[#353535] hover:bg-[#404040] border border-white/10 text-white text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
                     >
                       <svg className="w-4 h-4 text-white/90 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -649,7 +847,7 @@ export default function ServicesContent() {
                     </button>
 
                     {photoFile && photoPreviewUrl && (
-                      <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#3c5686]/80 border border-white/10 flex items-center justify-between gap-3 text-xs text-white">
+                      <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#2b3445]/90 border border-white/15 flex items-center justify-between gap-3 text-xs text-white">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <img
                             src={photoPreviewUrl}
@@ -694,7 +892,7 @@ export default function ServicesContent() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full px-4 py-3 rounded-md bg-[#353535] hover:bg-[#404040] text-white text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                    className="w-full px-4 py-3 rounded-md bg-[#353535] hover:bg-[#404040] border border-white/10 text-white text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
                   >
                     <svg className="w-4 h-4 text-white/90 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -705,7 +903,7 @@ export default function ServicesContent() {
                   </button>
 
                   {resumeFile && (
-                    <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#3c5686]/80 border border-white/10 flex items-center justify-between gap-3 text-xs text-white">
+                    <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#2b3445]/90 border border-white/15 flex items-center justify-between gap-3 text-xs text-white">
                       <div className="flex items-center gap-2 min-w-0 flex-1">
                         <svg className="w-4 h-4 text-[#4ade80] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <circle cx="12" cy="12" r="9" />
@@ -769,17 +967,32 @@ export default function ServicesContent() {
                 : 'Your employee account has been created successfully. You can now proceed to schedule your assessment.'}
             </p>
 
-            <button
-              type="button"
-              onClick={() =>
-                setStep(role === 'employer' ? 'employerDashboard' : 'schedule')
-              }
-              className="px-7 py-3 rounded-md bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] hover:opacity-95 text-white font-semibold text-sm transition-opacity cursor-pointer shadow"
-            >
-              {role === 'employer'
-                ? 'Continue to Profile'
-                : 'Continue to Assessment'}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  setStep(role === 'employer' ? 'employerDashboard' : 'schedule')
+                }
+                className="px-7 py-3 rounded-md bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] hover:opacity-95 text-white font-semibold text-sm transition-opacity cursor-pointer shadow"
+              >
+                {role === 'employer'
+                  ? 'Continue to Profile'
+                  : 'Continue to Assessment'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleSwitchRoleLogin(
+                    role === 'employer' ? 'employee' : 'employer'
+                  )
+                }
+                className="px-5 py-3 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-sm transition-colors cursor-pointer"
+              >
+                {role === 'employer'
+                  ? 'Switch to Employee Login'
+                  : 'Switch to Employer Login'}
+              </button>
+            </div>
           </div>
         )}
 
@@ -793,19 +1006,29 @@ export default function ServicesContent() {
               phone,
               photoPreviewUrl,
             }}
+            onSwitchToEmployeeLogin={() => handleSwitchRoleLogin('employee')}
           />
         )}
 
         {step === 'schedule' && (
           <div className="w-full max-w-[820px]">
-            <button
-              type="button"
-              onClick={() => setStep('register')}
-              aria-label="Go back to registration"
-              className="text-white hover:text-[#50e3c2] text-xl font-semibold mb-3 inline-flex items-center cursor-pointer transition-colors"
-            >
-              &#10094;
-            </button>
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <button
+                type="button"
+                onClick={() => setStep('register')}
+                aria-label="Go back to registration"
+                className="text-white hover:text-[#50e3c2] text-xl font-semibold inline-flex items-center cursor-pointer transition-colors"
+              >
+                &#10094;
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchRoleLogin('employer')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Switch to Employer Login
+              </button>
+            </div>
 
             <div className="w-full rounded-lg bg-gradient-to-br from-[#374672] via-[#536084] to-[#878ea4] p-5 sm:p-10 shadow-2xl text-white">
               <h1 className="text-2xl sm:text-[28px] font-bold text-center mb-1.5">
