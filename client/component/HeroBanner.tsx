@@ -41,28 +41,48 @@ const slides = [
 
 export default function HeroBanner() {
   const [index, setIndex] = useState(0);
+  const [transitionType, setTransitionType] = useState<'auto' | 'manual'>('auto');
+  const [isPaused, setIsPaused] = useState(false);
 
   const handleNext = () => {
+    setTransitionType('manual');
     setIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
   };
 
   const handlePrev = () => {
+    setTransitionType('manual');
     setIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
   };
 
+  const handleDotClick = (dotIndex: number) => {
+    setTransitionType('manual');
+    setIndex(dotIndex);
+  };
+
   useEffect(() => {
-    const timer = setInterval(() => {
+    if (isPaused) return;
+
+    const timer = setTimeout(() => {
+      setTransitionType('auto');
       setIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
     }, 5000);
 
-    return () => clearInterval(timer);
-  }, []);
+    return () => clearTimeout(timer);
+  }, [index, isPaused]);
 
   return (
-    <section className="relative w-full h-[500px] md:h-[560px] overflow-hidden bg-[#1d3557]">
+    <section
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative w-full h-[500px] md:h-[560px] overflow-hidden bg-[#1d3557]"
+    >
       {/* Smooth Sliding Track */}
       <div
-        className="flex w-full h-full transition-transform duration-700 ease-in-out will-change-transform"
+        className={`flex w-full h-full will-change-transform ${
+          transitionType === 'manual'
+            ? 'transition-none duration-0'
+            : 'transition-transform duration-700 ease-in-out'
+        }`}
         style={{ transform: `translate3d(-${index * 100}%, 0, 0)` }}
       >
         {slides.map((slide, i) => (
@@ -74,6 +94,7 @@ export default function HeroBanner() {
               fill
               priority={i === 0}
               loading="eager"
+              decoding="async"
               sizes="100vw"
               quality={80}
               className="object-cover object-center brightness-[0.88] contrast-[1.08] saturate-[1.12]"
@@ -143,9 +164,10 @@ export default function HeroBanner() {
         {slides.map((_, dotIndex) => (
           <button
             key={dotIndex}
-            onClick={() => setIndex(dotIndex)}
+            type="button"
+            onClick={() => handleDotClick(dotIndex)}
             aria-label={`Go to slide ${dotIndex + 1}`}
-            className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+            className={`h-2.5 rounded-full transition-[width,background-color] duration-150 cursor-pointer ${
               index === dotIndex
                 ? 'w-8 bg-[#f04766]'
                 : 'w-2.5 bg-white/70 hover:bg-white'
