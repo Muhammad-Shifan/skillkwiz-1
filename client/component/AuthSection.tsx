@@ -100,11 +100,140 @@ export default function AuthSection() {
     <section className="w-full bg-[#06183b] py-16 px-4 sm:px-6">
       <div className="max-w-[960px] mx-auto rounded-lg overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-2xl">
         <div className="bg-white flex items-center justify-center p-8 sm:p-10">
-          <img
-            src="/left-sign-page.svg"
-            alt="Skill Kwiz Dashboard"
-            className="w-full max-w-[340px] h-auto object-contain"
-          />
+          <div className="w-full max-w-[340px] flex flex-col items-center justify-center text-center py-4">
+            <h2 className="text-3xl sm:text-[34px] font-extrabold uppercase tracking-tight leading-[1.08] select-none">
+              <span className="block text-[#E13B5A]">SKILL</span>
+              <span className="block text-[#1FA2D6]">ASSESSMENT</span>
+              <span className="block text-[#F2D04E]">LIBRARY</span>
+            </h2>
+
+            <div
+              className="grid grid-cols-3 gap-x-7 gap-y-7 sm:gap-x-10 sm:gap-y-8 mt-9 items-center justify-items-center"
+              aria-hidden="true"
+            >
+              {/* Row 1, Col 1: Target / Bullseye */}
+              <svg
+                className="w-12 h-12 sm:w-14 sm:h-14"
+                viewBox="0 0 48 48"
+                fill="none"
+              >
+                <circle cx="24" cy="24" r="18" stroke="#E13B5A" strokeWidth="2.6" />
+                <circle cx="24" cy="24" r="11" stroke="#E13B5A" strokeWidth="2.6" />
+                <circle cx="24" cy="24" r="4.5" stroke="#1FA2D6" strokeWidth="2.6" />
+              </svg>
+
+              {/* Row 1, Col 2: Bar Chart (short, tall, medium) */}
+              <svg
+                className="w-12 h-12 sm:w-14 sm:h-14"
+                viewBox="0 0 48 48"
+                fill="none"
+              >
+                <rect x="8" y="25" width="7" height="15" rx="2.5" fill="#1FA2D6" />
+                <rect x="20.5" y="10" width="7" height="30" rx="2.5" fill="#1FA2D6" />
+                <rect x="33" y="18" width="7" height="22" rx="2.5" fill="#1FA2D6" />
+              </svg>
+
+              {/* Row 1, Col 3: Play Button */}
+              <svg
+                className="w-12 h-12 sm:w-14 sm:h-14"
+                viewBox="0 0 48 48"
+                fill="none"
+              >
+                <circle cx="24" cy="24" r="19" fill="#E5E7EB" />
+                <polygon
+                  points="20,16 33,24 20,32"
+                  stroke="#374151"
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </svg>
+
+              {/* Row 2, Col 1: Magnifying Glass */}
+              <svg
+                className="w-12 h-12 sm:w-14 sm:h-14"
+                viewBox="0 0 48 48"
+                fill="none"
+              >
+                <circle cx="21" cy="21" r="12" stroke="#1FA2D6" strokeWidth="2.8" />
+                <line
+                  x1="30"
+                  y1="30"
+                  x2="40"
+                  y2="40"
+                  stroke="#1FA2D6"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* Row 2, Col 2: Users / Team */}
+              <svg
+                className="w-12 h-12 sm:w-14 sm:h-14"
+                viewBox="0 0 48 48"
+                fill="none"
+              >
+                <circle cx="18" cy="17" r="5.5" stroke="#1FA2D6" strokeWidth="2.5" />
+                <path
+                  d="M8.5 36c0-5.2 4.3-9 9.5-9s9.5 3.8 9.5 9"
+                  stroke="#1FA2D6"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="32" cy="19" r="4.5" stroke="#1FA2D6" strokeWidth="2.5" />
+                <path
+                  d="M29 27.5c4.8.4 8.5 3.8 8.5 8.5"
+                  stroke="#1FA2D6"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* Row 2, Col 3: Document / File */}
+              <svg
+                className="w-12 h-12 sm:w-14 sm:h-14"
+                viewBox="0 0 48 48"
+                fill="none"
+              >
+                <rect
+                  x="11"
+                  y="7"
+                  width="26"
+                  height="34"
+                  rx="4"
+                  stroke="#F2D04E"
+                  strokeWidth="2.6"
+                />
+                <line
+                  x1="17"
+                  y1="16"
+                  x2="31"
+                  y2="16"
+                  stroke="#F2D04E"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="17"
+                  y1="23"
+                  x2="31"
+                  y2="23"
+                  stroke="#F2D04E"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="17"
+                  y1="30"
+                  x2="26"
+                  y2="30"
+                  stroke="#F2D04E"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          </div>
         </div>
 
         <div className="bg-[#00408c] p-6 sm:p-10 flex flex-col justify-center text-white">
