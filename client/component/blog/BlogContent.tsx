@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { BLOG_POSTS, type BlogPost } from '@/component/blog/blogData';
 import { downloadBlogPost } from '@/component/blog/downloadArticle';
@@ -25,8 +25,6 @@ function DownloadIcon({ className = 'w-4 h-4' }: { className?: string }) {
 }
 
 export default function BlogContent() {
-  const [activeSegment, setActiveSegment] = useState(0);
-
   const topPosts = BLOG_POSTS.filter(
     (p) => p.section === 'featured' || p.section === 'spotlight'
   );
@@ -47,39 +45,18 @@ export default function BlogContent() {
       {/* Hero & Unified 5-Card Symmetric Grid */}
       <section className="w-full pb-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="pt-12 pb-10 text-center max-w-3xl mx-auto">
+          <div className="pt-12 pb-10 text-center max-w-3xl mx-auto px-4">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-[#EDF3FC] text-[#0B3B8C] border border-[#C8DAF5] mb-4">
+              SKILLKWIZ INSIGHTS
+            </span>
             <h1 className="text-3xl sm:text-4xl font-bold text-black tracking-tight">
               Mastering Knowledge &amp; Growth
             </h1>
-            <p className="text-slate-600 mt-3 text-base sm:text-lg leading-relaxed mb-6">
+            <p className="text-slate-600 mt-3 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
               In a world of constant change, continuous learning is the key to
-              success...
+              success.
             </p>
-
-            {/* 4-segment horizontal indicator bar */}
-            <div
-              className="flex items-center justify-center gap-2.5 max-w-[240px] mx-auto"
-              role="group"
-              aria-label="Featured highlights indicator"
-            >
-              {[0, 1, 2, 3].map((segmentIndex) => {
-                const isActive = activeSegment === segmentIndex;
-                return (
-                  <button
-                    key={segmentIndex}
-                    type="button"
-                    onClick={() => setActiveSegment(segmentIndex)}
-                    aria-label={`Highlight ${segmentIndex + 1}`}
-                    aria-pressed={isActive}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      isActive
-                        ? 'w-12 bg-[#0B3B8C]'
-                        : 'w-9 bg-[#CBD5E1] hover:bg-[#1565C0]/50'
-                    }`}
-                  />
-                );
-              })}
-            </div>
+            <div className="w-14 h-1 rounded-full bg-[#0B3B8C] mx-auto mt-5" />
           </div>
 
           {/* Unified Symmetric Grid (3 top + 2 centered bottom on desktop) */}
