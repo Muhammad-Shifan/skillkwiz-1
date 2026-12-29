@@ -54,7 +54,7 @@ export default function AboutPage() {
             href="/services"
             className="bg-[#F73C5C] text-white font-semibold text-sm px-8 py-2.5 rounded-md transition-transform duration-200 ease-out hover:scale-[1.03] shadow-md"
           >
-            Sign Up
+            Get Started
           </Link>
         </div>
       </section>

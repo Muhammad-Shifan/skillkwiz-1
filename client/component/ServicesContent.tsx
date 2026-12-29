@@ -26,6 +26,41 @@ export default function ServicesContent() {
   const [lastName, setLastName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [regEmail, setRegEmail] = useState('');
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem('skillkwiz_services_session');
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        step?: ServiceStep;
+        role?: UserRole;
+        regEmail?: string;
+      };
+      if (
+        (parsed.step === 'schedule' || parsed.step === 'employerDashboard') &&
+        (parsed.role === 'employee' || parsed.role === 'employer')
+      ) {
+        setRole(parsed.role);
+        setStep(parsed.step);
+        if (parsed.regEmail) setRegEmail(parsed.regEmail);
+      }
+    } catch {
+      // ignore invalid session storage
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (step === 'schedule' || step === 'employerDashboard') {
+        window.sessionStorage.setItem(
+          'skillkwiz_services_session',
+          JSON.stringify({ step, role, regEmail })
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [step, role, regEmail]);
   const [phone, setPhone] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
@@ -431,6 +466,11 @@ export default function ServicesContent() {
   };
 
   const handleSwitchRoleLogin = (targetRole: UserRole) => {
+    try {
+      window.sessionStorage.removeItem('skillkwiz_services_session');
+    } catch {
+      // ignore storage errors
+    }
     handleRegisterReset();
     setFirstName('');
     setLastName('');
@@ -532,7 +572,7 @@ export default function ServicesContent() {
 
   return (
     <>
-      <main className="min-h-[calc(100vh-96px)] w-full flex flex-col items-center justify-start px-4 pt-8 sm:pt-12 pb-24">
+      <main className="min-h-[calc(100vh-96px)] w-full flex flex-col items-center justify-start bg-[#F6F9FE] px-4 sm:px-6 pt-8 sm:pt-12 pb-20">
         {step === 'login' && (
           <LoginCard
             role={role}
@@ -553,7 +593,7 @@ export default function ServicesContent() {
         )}
 
         {step === 'register' && (
-          <div className="w-full max-w-[820px] rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-10 shadow-lg text-[#1E293B]">
+          <div className="w-full max-w-[820px] rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] p-5 sm:p-10 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-[#1E293B]">
             <div className="flex justify-end mb-4">
               <button
                 type="button"
@@ -1114,13 +1154,13 @@ export default function ServicesContent() {
               <button
                 type="button"
                 onClick={() => handleSwitchRoleLogin('employer')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0B3B8C] border border-slate-300 hover:border-[#0B3B8C] text-xs font-medium text-black hover:text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200 hover:border-[#0B3B8C] hover:text-[#0B3B8C] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shadow-sm"
               >
                 Switch to Employer Login
               </button>
             </div>
 
-            <div className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-10 shadow-lg text-black">
+            <div className="w-full rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] p-5 sm:p-10 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-black">
               <h1 className="text-2xl sm:text-[28px] font-bold text-center text-black mb-1.5">
                 Schedule Assessment
               </h1>

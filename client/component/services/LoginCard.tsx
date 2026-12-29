@@ -290,7 +290,7 @@ export default function LoginCard({
     'w-full py-3.5 rounded-md bg-[#F73C5C] disabled:opacity-60 text-white font-semibold text-sm sm:text-[15px] transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed shadow-md';
 
   return (
-    <div className="w-full max-w-[450px] rounded-2xl bg-white border border-[#E2E8F0] px-6 py-8 sm:px-9 sm:py-11 shadow-lg text-black">
+    <div className="w-full max-w-[450px] rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] px-6 py-8 sm:px-9 sm:py-11 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-black">
       <h1 className="text-[28px] sm:text-[32px] font-bold text-center text-black mb-2">
         {authMode === 'login' ? 'Login' : 'Reset Password'}
       </h1>
