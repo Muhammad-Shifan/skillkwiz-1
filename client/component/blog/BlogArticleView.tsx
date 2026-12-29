@@ -14,12 +14,6 @@ export default function BlogArticleView({
 }) {
   const [downloadedFormat, setDownloadedFormat] = useState<DownloadFormat | null>(null);
 
-  const handleDownload = (format: DownloadFormat) => {
-    downloadBlogPost(post, format);
-    setDownloadedFormat(format);
-    setTimeout(() => setDownloadedFormat(null), 2500);
-  };
-
   const handlePrintPdf = () => {
     window.print();
   };
@@ -55,22 +49,6 @@ export default function BlogArticleView({
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
               <span>Download PDF</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDownload('txt')}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-            >
-              <span>.txt</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDownload('md')}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-            >
-              <span>.md</span>
             </button>
           </div>
         </div>
