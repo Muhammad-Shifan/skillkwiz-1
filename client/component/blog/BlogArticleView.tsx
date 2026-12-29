@@ -39,8 +39,8 @@ export default function BlogArticleView({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => handleDownload('txt')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#F73C5C] text-white text-xs sm:text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-sm"
+              onClick={handlePrintPdf}
+              className="bg-[#F73C5C] text-white font-semibold text-sm px-4 py-2 rounded-lg inline-flex items-center gap-2 shadow-sm transition-transform duration-200 hover:scale-[1.03] cursor-pointer print:hidden"
             >
               <svg
                 className="w-4 h-4"
@@ -54,23 +54,23 @@ export default function BlogArticleView({
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span>Download (.txt)</span>
+              <span>Download PDF</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDownload('txt')}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <span>.txt</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleDownload('md')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#F73C5C] text-white text-xs sm:text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
-              <span>Download (.md)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePrintPdf}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-            >
-              <span>Print / Save PDF</span>
+              <span>.md</span>
             </button>
           </div>
         </div>
