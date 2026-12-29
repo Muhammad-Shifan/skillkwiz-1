@@ -6,7 +6,7 @@ import AboutVideoPlayer from '@/component/about/AboutVideoPlayer';
 import Footer from '@/component/Footer';
 
 export const metadata: Metadata = {
-  title: 'About Us | SkillKwiz',
+  title: 'About Us',
   description:
     'Learn about SkillKwiz—our vision, mission, purpose, and commitment to secure, data-driven skill assessments.',
 };

@@ -17,10 +17,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getBlogPostBySlug(slug);
   if (!post) {
-    return { title: 'Article Not Found | SkillKwiz' };
+    return { title: 'Article Not Found' };
   }
   return {
-    title: `${post.title} | SkillKwiz Blog`,
+    title: `${post.title} — Blog`,
     description: post.summary,
   };
 }

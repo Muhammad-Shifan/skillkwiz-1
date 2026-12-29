@@ -4,7 +4,7 @@ import BlogContent from '@/component/blog/BlogContent';
 import Footer from '@/component/Footer';
 
 export const metadata: Metadata = {
-  title: 'Blog | SkillKwiz',
+  title: 'Blog',
   description:
     'Mastering Knowledge & Growth — insights on upskilling, gamified learning, career trends, and skill assessments from SkillKwiz.',
 };

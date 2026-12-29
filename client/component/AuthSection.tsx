@@ -13,15 +13,22 @@ export default function AuthSection() {
   const [contact, setContact] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [authError, setAuthError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [successModal, setSuccessModal] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
 
   const clearMessages = () => {
     setErrors({});
     setAuthError('');
-    setSuccessMessage('');
+    setSuccessModal(null);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
   };
 
   const handleModeSwitch = (newMode: 'signin' | 'signup') => {
@@ -52,7 +59,10 @@ export default function AuthSection() {
         setAuthError('Please enter a valid email address.');
         return;
       }
-      setSuccessMessage('Signed in successfully! Welcome back to SkillKwiz.');
+      setSuccessModal({
+        title: 'Welcome Back!',
+        message: 'Signed in successfully! Welcome back to SkillKwiz.',
+      });
       return;
     }
 
@@ -93,7 +103,10 @@ export default function AuthSection() {
       return;
     }
 
-    setSuccessMessage('Account created successfully! Welcome to SkillKwiz.');
+    setSuccessModal({
+      title: 'Account Created!',
+      message: 'Account created successfully! Welcome to SkillKwiz.',
+    });
   };
 
   return (
@@ -237,14 +250,14 @@ export default function AuthSection() {
         </div>
 
         <div className="bg-gradient-to-br from-[#0B3B8C] to-[#072459] p-6 sm:p-10 flex flex-col justify-center text-white">
-          <div className="flex bg-[#061B44]/70 rounded-md p-0.5 mb-6 overflow-hidden">
+          <div className="flex bg-white/10 rounded-xl p-1 mb-6 overflow-hidden">
             <button
               type="button"
               onClick={() => handleModeSwitch('signin')}
-              className={`flex-1 py-2.5 text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
+              className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer text-center ${
                 mode === 'signin'
-                  ? 'bg-[#F73C5C] text-white'
-                  : 'text-white/90 hover:text-white'
+                  ? 'bg-white/20 text-white shadow-sm'
+                  : 'text-blue-100 hover:text-white'
               }`}
             >
               Sign In
@@ -252,10 +265,10 @@ export default function AuthSection() {
             <button
               type="button"
               onClick={() => handleModeSwitch('signup')}
-              className={`flex-1 py-2.5 text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
+              className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-colors cursor-pointer text-center ${
                 mode === 'signup'
-                  ? 'bg-[#F73C5C] text-white'
-                  : 'text-white/90 hover:text-white'
+                  ? 'bg-white/20 text-white shadow-sm'
+                  : 'text-blue-100 hover:text-white'
               }`}
             >
               Sign Up
@@ -263,18 +276,18 @@ export default function AuthSection() {
           </div>
 
           <h2 className="text-xl sm:text-[22px] font-bold text-left mb-4">
-            {mode === 'signin' ? 'Sign in to Skill Kwiz' : 'Sign up for SkillKwiz'}
+            {mode === 'signin' ? 'Sign in to SkillKwiz' : 'Sign up for SkillKwiz'}
           </h2>
 
           {mode === 'signup' && (
-            <div className="flex bg-[#061B44]/70 rounded-md p-0.5 mb-4 overflow-hidden">
+            <div className="flex bg-white/10 rounded-xl p-1 mb-4 overflow-hidden">
               <button
                 type="button"
                 onClick={() => handleRoleSwitch('employee')}
-                className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
+                className={`flex-1 py-2 text-xs sm:text-sm rounded-lg transition-colors cursor-pointer text-center ${
                   role === 'employee'
-                    ? 'bg-[#F73C5C] text-white'
-                    : 'text-white/90 hover:text-white'
+                    ? 'bg-white text-[#0B3B8C] font-semibold shadow-sm'
+                    : 'text-blue-100 font-medium hover:text-white'
                 }`}
               >
                 Employee
@@ -282,10 +295,10 @@ export default function AuthSection() {
               <button
                 type="button"
                 onClick={() => handleRoleSwitch('employer')}
-                className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
+                className={`flex-1 py-2 text-xs sm:text-sm rounded-lg transition-colors cursor-pointer text-center ${
                   role === 'employer'
-                    ? 'bg-[#F73C5C] text-white'
-                    : 'text-white/90 hover:text-white'
+                    ? 'bg-white text-[#0B3B8C] font-semibold shadow-sm'
+                    : 'text-blue-100 font-medium hover:text-white'
                 }`}
               >
                 Employer
@@ -294,44 +307,46 @@ export default function AuthSection() {
           )}
 
           {authError && (
-            <div className="w-full px-4 py-3 mb-4 rounded-md bg-red-500/20 border border-red-400 text-red-200 text-xs sm:text-sm">
+            <div role="alert" className="w-full px-4 py-3 mb-4 rounded-md bg-red-500/20 border border-red-400 text-red-200 text-xs sm:text-sm">
               {authError}
             </div>
           )}
 
-          {successMessage && (
-            <div className="w-full px-4 py-3 mb-4 rounded-md bg-[#0a4668] border border-[#00a896] text-white text-xs sm:text-sm">
-              {successMessage}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
             {mode === 'signup' && (
               <>
                 <div>
+                  <label htmlFor="auth-full-name" className="text-xs font-medium text-blue-100/90 mb-1 block">
+                    Full Name
+                  </label>
                   <input
+                    id="auth-full-name"
                     type="text"
                     placeholder="Full Name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full px-4 py-3.5 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#ef4460]"
+                    className="w-full px-4 py-3 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#4FC3F7]"
                   />
                   {errors.fullName && (
-                    <p className="text-xs text-red-400 mt-1">{errors.fullName}</p>
+                    <p className="text-xs text-red-300 mt-1">{errors.fullName}</p>
                   )}
                 </div>
 
                 {role === 'employer' && (
                   <div>
+                    <label htmlFor="auth-company-name" className="text-xs font-medium text-blue-100/90 mb-1 block">
+                      Company Name
+                    </label>
                     <input
+                      id="auth-company-name"
                       type="text"
                       placeholder="Company Name"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full px-4 py-3.5 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#ef4460]"
+                      className="w-full px-4 py-3 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#4FC3F7]"
                     />
                     {errors.companyName && (
-                      <p className="text-xs text-red-400 mt-1">{errors.companyName}</p>
+                      <p className="text-xs text-red-300 mt-1">{errors.companyName}</p>
                     )}
                   </div>
                 )}
@@ -339,60 +354,102 @@ export default function AuthSection() {
             )}
 
             <div>
+              <label htmlFor="auth-email" className="text-xs font-medium text-blue-100/90 mb-1 block">
+                {mode === 'signup' && role === 'employer' ? 'Work Email' : 'Email'}
+              </label>
               <input
+                id="auth-email"
                 type="email"
                 placeholder={
                   mode === 'signup' && role === 'employer' ? 'Work Email' : 'Email'
                 }
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3.5 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#ef4460]"
+                className="w-full px-4 py-3 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#4FC3F7]"
               />
               {mode === 'signup' && errors.email && (
-                <p className="text-xs text-red-400 mt-1">{errors.email}</p>
+                <p className="text-xs text-red-300 mt-1">{errors.email}</p>
               )}
             </div>
 
             {mode === 'signup' && (
               <div>
+                <label htmlFor="auth-phone" className="text-xs font-medium text-blue-100/90 mb-1 block">
+                  Phone Number
+                </label>
                 <input
+                  id="auth-phone"
                   type="tel"
                   maxLength={10}
                   placeholder="Contact Number (10 digits)"
                   value={contact}
                   onChange={(e) => setContact(e.target.value.replace(/\D/g, ''))}
-                  className="w-full px-4 py-3.5 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#ef4460]"
+                  className="w-full px-4 py-3 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#4FC3F7]"
                 />
                 {errors.contact && (
-                  <p className="text-xs text-red-400 mt-1">{errors.contact}</p>
+                  <p className="text-xs text-red-300 mt-1">{errors.contact}</p>
                 )}
               </div>
             )}
 
             <div>
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3.5 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#ef4460]"
-              />
+              <label htmlFor="auth-password" className="text-xs font-medium text-blue-100/90 mb-1 block">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 pr-10 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#4FC3F7]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800 cursor-pointer"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
               {mode === 'signup' && errors.password && (
-                <p className="text-xs text-red-400 mt-1">{errors.password}</p>
+                <p className="text-xs text-red-300 mt-1">{errors.password}</p>
               )}
             </div>
 
             {mode === 'signup' && (
               <div>
-                <input
-                  type="password"
-                  placeholder="Confirm Password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-3.5 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#ef4460]"
-                />
+                <label htmlFor="auth-confirm-password" className="text-xs font-medium text-blue-100/90 mb-1 block">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="auth-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="Confirm Password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full px-4 py-3 pr-10 rounded-md bg-[#eef2f6] text-gray-800 placeholder-gray-500 text-[15px] outline-none focus:ring-2 focus:ring-[#4FC3F7]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((s) => !s)}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800 cursor-pointer"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
                 {errors.confirmPassword && (
-                  <p className="text-xs text-red-400 mt-1">{errors.confirmPassword}</p>
+                  <p className="text-xs text-red-300 mt-1">{errors.confirmPassword}</p>
                 )}
               </div>
             )}
@@ -477,6 +534,53 @@ export default function AuthSection() {
           </p>
         </div>
       </div>
+
+      {successModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-md p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="home-auth-success-title"
+          onClick={() => setSuccessModal(null)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-md px-8 py-9 text-center border border-[#E2E8F0]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-[#EDF3FC] border border-[#C8DAF5] flex items-center justify-center">
+              <svg
+                className="w-6 h-6 text-[#0B3B8C]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3
+              id="home-auth-success-title"
+              className="text-xl sm:text-2xl font-bold text-black mb-2"
+            >
+              {successModal.title}
+            </h3>
+            <p className="text-sm text-[#475569] leading-relaxed mb-6">
+              {successModal.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSuccessModal(null)}
+              className="px-8 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

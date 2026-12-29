@@ -4,7 +4,7 @@ import ContactForm from '@/component/ContactForm';
 import Footer from '@/component/Footer';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | SkillKwiz',
+  title: 'Contact Us',
   description:
     'Get in touch with SkillKwiz for authenticated skill assessments and enterprise hiring solutions.',
 };
