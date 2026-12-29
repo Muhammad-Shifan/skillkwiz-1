@@ -29,11 +29,21 @@ export default function AboutVideoPlayer() {
             ref={videoRef}
             src="/about-video.mp4#t=1"
             preload="metadata"
-            controls
+            controls={isPlaying}
+            controlsList="nodownload"
             playsInline
+            onClick={() => {
+              if (!isPlaying) {
+                handlePlayVideo();
+              }
+            }}
             onLoadedMetadata={handleLoadedMetadata}
             onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
+            onPause={() => {
+              if (!videoRef.current?.seeking) {
+                setIsPlaying(false);
+              }
+            }}
             onEnded={() => setIsPlaying(false)}
             className="w-full h-full object-cover"
           />
@@ -43,17 +53,13 @@ export default function AboutVideoPlayer() {
               type="button"
               onClick={handlePlayVideo}
               aria-label="Play video"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#F73C5C] text-white flex items-center justify-center shadow-lg transition-transform duration-200 ease-out hover:scale-105 cursor-pointer"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-[#F73C5C] text-white flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6 sm:w-7 sm:h-7 ml-1"
+                fill="currentColor"
+                className="w-7 h-7 ml-0.5"
                 aria-hidden="true"
               >
                 <polygon points="6 4 20 12 6 20 6 4" />
