@@ -40,7 +40,7 @@ export default function AuthenticateSection() {
         </div>
 
         <div className="text-center px-2">
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#143a68] leading-tight mb-5">
+          <h2 className="text-3xl sm:text-4xl font-bold text-black leading-tight mb-5">
             Authenticate Skills,
             <br />
             Simplify Hiring

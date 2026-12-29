@@ -39,10 +39,65 @@ export const JOB_FAMILIES = [
   'Architecture',
 ];
 
-export const SKILLS_FAMILY_MAP: Record<string, string[]> = {
-  'Programming Languages': ['C++', 'Python', 'Java', 'C#'],
-  Frameworks: ['React', 'Next.js', 'Angular', 'Node.js'],
-  Databases: ['SQL', 'MongoDB', 'PostgreSQL', 'MySQL'],
+export const JOB_FAMILY_SKILLS_MAP: Record<string, Record<string, string[]>> = {
+  IT: {
+    'Programming Languages': [
+      'C++',
+      'Python',
+      'Java',
+      'JavaScript',
+      'TypeScript',
+      'Go',
+    ],
+    Frameworks: ['React', 'Next.js', 'Node.js', 'Spring Boot', 'Django'],
+    Databases: ['MySQL', 'PostgreSQL', 'MongoDB', 'Redis'],
+    'Cloud & DevOps': ['AWS', 'Docker', 'Kubernetes', 'CI/CD'],
+  },
+  Accounting: {
+    'Financial Accounting': [
+      'Tally',
+      'General Ledger',
+      'Reconciliation',
+      'IFRS',
+    ],
+    'Taxation & Compliance': ['GST', 'Income Tax', 'TDS', 'Filing'],
+    Auditing: ['Internal Audit', 'Statutory Audit', 'Risk Assessment'],
+  },
+  Finance: {
+    'Financial Analysis': [
+      'Financial Modeling',
+      'Valuation',
+      'Budgeting',
+      'Forecasting',
+    ],
+    'Corporate Finance': ['M&A', 'Capital Markets', 'Treasury'],
+    Tools: ['Excel Advanced', 'Bloomberg', 'SAP FICO', 'Power BI'],
+  },
+  Law: {
+    'Corporate Law': ['Contract Drafting', 'M&A Compliance', 'Company Law'],
+    'Litigation & Research': ['Legal Research', 'Case Briefing', 'Arbitration'],
+    'IP & Privacy': ['Data Privacy', 'Patents', 'Trademarks'],
+  },
+  Pharmacy: {
+    'Clinical & Regulatory': [
+      'Pharmacovigilance',
+      'Clinical Trials',
+      'Regulatory Affairs',
+    ],
+    'Pharmaceutical Science': [
+      'Formulation',
+      'Quality Assurance',
+      'GMP Compliance',
+    ],
+  },
+  Architecture: {
+    'Design & Modeling': ['AutoCAD', 'Revit', 'SketchUp', 'BIM'],
+    'Planning & Execution': [
+      'Urban Planning',
+      'Structural Coordination',
+      'Sustainable Design',
+    ],
+  },
 };
 
 export const CANDIDATE_ID_TYPES = [
@@ -64,7 +119,7 @@ export const COST_UNIT_TEAMS = [
 export const COST_UNIT_CODES = ['TA-BU1', 'TA-BU2', 'ENG-BU1', 'FIN-BU1'];
 
 export const CREDIT_CARD_OPTIONS = [
-  'ICIC Card',
+  'ICICI Card',
   'HDFC Card',
   'SBI Card',
   'Axis Card',
@@ -78,7 +133,7 @@ export const INITIAL_CANDIDATES: Candidate[] = [
   {
     id: 1,
     name: 'K. Pradeep Kishor',
-    company: 'SkillKwizz',
+    company: 'SkillKwiz',
     email: 'pradeep.kishor@skillkwizz.com',
     phone: '9845012341',
     skills: ['C#', 'Java', 'SQL'],
@@ -101,12 +156,12 @@ export const INITIAL_CANDIDATES: Candidate[] = [
     gender: 'Female',
     jobFamily: 'IT',
     avatarLetter: 'A',
-    avatarBg: 'bg-[#8e44ad]',
+    avatarBg: 'bg-[#0B3B8C]',
   },
   {
     id: 3,
     name: 'Manoj Verma',
-    company: 'SkillKwizz',
+    company: 'SkillKwiz',
     email: 'manoj.verma@skillkwizz.com',
     phone: '9845012343',
     skills: ['C#', 'Python', 'SQL'],

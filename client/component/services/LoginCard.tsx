@@ -15,7 +15,7 @@ interface LoginCardProps {
   role: UserRole;
   resetTrigger?: number;
   onRoleChange: (newRole: UserRole) => void;
-  onLoginSuccess: () => void;
+  onLoginSuccess: (email: string) => void;
   onGoToSignUp: () => void;
 }
 
@@ -153,7 +153,7 @@ export default function LoginCard({
       return;
     }
 
-    onLoginSuccess();
+    onLoginSuccess(loginEmail.trim());
   };
 
   const handleOpenForgot = () => {
@@ -284,14 +284,14 @@ export default function LoginCard({
   };
 
   const inputClass =
-    'w-full px-4 py-3.5 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors';
+    'w-full px-4 py-3.5 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#475569] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors';
 
   const primaryBtnClass =
-    'w-full py-3.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] disabled:opacity-60 text-white font-semibold text-sm sm:text-[15px] transition-all cursor-pointer disabled:cursor-not-allowed shadow-md';
+    'w-full py-3.5 rounded-md bg-[#F73C5C] disabled:opacity-60 text-white font-semibold text-sm sm:text-[15px] transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed shadow-md';
 
   return (
-    <div className="w-full max-w-[450px] rounded-2xl bg-white border border-[#E2E8F0] px-6 py-8 sm:px-9 sm:py-11 shadow-lg text-[#1E293B]">
-      <h1 className="text-[28px] sm:text-[32px] font-bold text-center text-[#6A286E] mb-2">
+    <div className="w-full max-w-[450px] rounded-2xl bg-white border border-[#E2E8F0] px-6 py-8 sm:px-9 sm:py-11 shadow-lg text-black">
+      <h1 className="text-[28px] sm:text-[32px] font-bold text-center text-black mb-2">
         {authMode === 'login' ? 'Login' : 'Reset Password'}
       </h1>
       <p className="text-sm text-[#64748B] text-center mb-8">
@@ -314,8 +314,8 @@ export default function LoginCard({
           onClick={() => handleRoleSwitch('employee')}
           className={`flex items-center justify-center gap-2 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
             role === 'employee'
-              ? 'bg-[#1E88E5] text-white shadow-sm'
-              : 'bg-[#F1F5F9] text-[#475569] hover:bg-slate-200'
+              ? 'bg-[#0B3B8C] text-white shadow-sm'
+              : 'bg-[#F1F5F9] text-black hover:bg-slate-200'
           }`}
         >
           <svg
@@ -335,8 +335,8 @@ export default function LoginCard({
           onClick={() => handleRoleSwitch('employer')}
           className={`flex items-center justify-center gap-2 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
             role === 'employer'
-              ? 'bg-[#1E88E5] text-white shadow-sm'
-              : 'bg-[#F1F5F9] text-[#475569] hover:bg-slate-200'
+              ? 'bg-[#0B3B8C] text-white shadow-sm'
+              : 'bg-[#F1F5F9] text-black hover:bg-slate-200'
           }`}
         >
           <svg
@@ -367,7 +367,7 @@ export default function LoginCard({
             <div>
               <label
                 htmlFor="services-login-email"
-                className="block text-sm font-semibold text-[#6A286E] mb-2"
+                className="block text-sm font-semibold text-black mb-2"
               >
                 Email
               </label>
@@ -399,7 +399,7 @@ export default function LoginCard({
             <div>
               <label
                 htmlFor="services-login-password"
-                className="block text-sm font-semibold text-[#6A286E] mb-2"
+                className="block text-sm font-semibold text-black mb-2"
               >
                 Password
               </label>
@@ -429,7 +429,7 @@ export default function LoginCard({
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-4 text-slate-400 hover:text-[#6A286E] transition-colors cursor-pointer"
+                  className="absolute right-4 text-slate-400 hover:text-black transition-colors cursor-pointer"
                 >
                   <EyeIcon />
                 </button>
@@ -440,7 +440,7 @@ export default function LoginCard({
               <button
                 type="button"
                 onClick={handleOpenForgot}
-                className="text-xs sm:text-[13px] font-medium text-[#1E88E5] hover:text-[#6A286E] hover:underline transition-colors duration-200 cursor-pointer"
+                className="text-xs sm:text-[13px] font-medium text-[#0B3B8C] hover:text-[#1565C0] hover:underline transition-colors duration-200 cursor-pointer"
               >
                 Forgot Password?
               </button>
@@ -459,7 +459,7 @@ export default function LoginCard({
                 setLoginError('');
                 onGoToSignUp();
               }}
-              className="text-[#1E88E5] hover:text-[#6A286E] font-semibold hover:underline transition-colors duration-200 cursor-pointer"
+              className="text-[#0B3B8C] hover:text-[#1565C0] font-semibold hover:underline transition-colors duration-200 cursor-pointer"
             >
               Sign Up
             </button>
@@ -482,7 +482,7 @@ export default function LoginCard({
           <div>
             <label
               htmlFor="recovery-email"
-              className="block text-sm font-semibold text-[#6A286E] mb-2"
+              className="block text-sm font-semibold text-black mb-2"
             >
               Email
             </label>
@@ -508,7 +508,7 @@ export default function LoginCard({
             <button
               type="button"
               onClick={handleBackToLogin}
-              className="text-xs sm:text-sm font-medium text-[#1E88E5] hover:text-[#6A286E] hover:underline transition-colors duration-200 cursor-pointer"
+              className="text-xs sm:text-sm font-medium text-[#0B3B8C] hover:text-[#1565C0] hover:underline transition-colors duration-200 cursor-pointer"
             >
               Back to Login
             </button>
@@ -521,7 +521,7 @@ export default function LoginCard({
           <div
             role="status"
             aria-live="polite"
-            className="px-3.5 py-2.5 rounded-md bg-[#EBF5FF] border border-[#4FC3F7]/60 text-xs sm:text-sm text-[#1565C0]"
+            className="px-3.5 py-2.5 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] text-xs sm:text-sm text-[#1E293B]"
           >
             OTP sent to <span className="font-semibold">{maskEmail(recoveryEmail)}</span>
           </div>
@@ -529,11 +529,11 @@ export default function LoginCard({
           {previewMode && previewOtp && (
             <div
               aria-live="polite"
-              className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-md bg-[#F8FAFC] border border-slate-200 text-xs text-[#1E293B]"
+              className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] text-xs text-[#1E293B]"
             >
               <span>
                 Preview OTP:{' '}
-                <strong className="font-mono tracking-wider text-[#6A286E]">
+                <strong className="font-mono tracking-wider text-[#0B3B8C]">
                   {previewOtp}
                 </strong>
               </span>
@@ -543,7 +543,7 @@ export default function LoginCard({
                   setRecoveryOtp(previewOtp);
                   setRecoveryError('');
                 }}
-                className="px-2.5 py-1 rounded bg-[#1E88E5]/10 hover:bg-[#1E88E5]/20 text-[#1E88E5] font-semibold transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded bg-[#F73C5C] text-white font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer"
               >
                 Fill OTP
               </button>
@@ -563,7 +563,7 @@ export default function LoginCard({
           <div>
             <label
               htmlFor="recovery-otp"
-              className="block text-sm font-semibold text-[#6A286E] mb-2"
+              className="block text-sm font-semibold text-black mb-2"
             >
               6-Digit OTP
             </label>
@@ -597,7 +597,7 @@ export default function LoginCard({
               type="button"
               disabled={otpCooldown > 0 || isSubmitting}
               onClick={() => handleRequestOtp()}
-              className="text-[#1E88E5] hover:text-[#6A286E] hover:underline disabled:text-slate-400 disabled:no-underline transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed"
+              className="text-[#0B3B8C] hover:text-[#1565C0] hover:underline disabled:text-slate-400 disabled:no-underline transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed"
             >
               {otpCooldown > 0 ? `Resend OTP (${otpCooldown}s)` : 'Resend OTP'}
             </button>
@@ -608,7 +608,7 @@ export default function LoginCard({
                 setRecoveryError('');
                 setAuthMode('forgot-email');
               }}
-              className="text-slate-600 hover:text-[#6A286E] hover:underline transition-colors duration-200 cursor-pointer"
+              className="text-slate-600 hover:text-black hover:underline transition-colors duration-200 cursor-pointer"
             >
               Change Email
             </button>
@@ -631,7 +631,7 @@ export default function LoginCard({
           <div>
             <label
               htmlFor="recovery-new-password"
-              className="block text-sm font-semibold text-[#6A286E] mb-2"
+              className="block text-sm font-semibold text-black mb-2"
             >
               New Password
             </label>
@@ -652,7 +652,7 @@ export default function LoginCard({
                 type="button"
                 onClick={() => setShowNewPassword((prev) => !prev)}
                 aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
-                className="absolute right-4 text-slate-400 hover:text-[#6A286E] transition-colors cursor-pointer"
+                className="absolute right-4 text-slate-400 hover:text-black transition-colors cursor-pointer"
               >
                 <EyeIcon />
               </button>
@@ -667,7 +667,7 @@ export default function LoginCard({
           <div>
             <label
               htmlFor="recovery-confirm-password"
-              className="block text-sm font-semibold text-[#6A286E] mb-2"
+              className="block text-sm font-semibold text-black mb-2"
             >
               Confirm Password
             </label>
@@ -692,7 +692,7 @@ export default function LoginCard({
                     ? 'Hide confirm password'
                     : 'Show confirm password'
                 }
-                className="absolute right-4 text-slate-400 hover:text-[#6A286E] transition-colors cursor-pointer"
+                className="absolute right-4 text-slate-400 hover:text-black transition-colors cursor-pointer"
               >
                 <EyeIcon />
               </button>
@@ -712,7 +712,7 @@ export default function LoginCard({
             <button
               type="button"
               onClick={handleBackToLogin}
-              className="text-xs sm:text-sm font-medium text-[#1E88E5] hover:text-[#6A286E] hover:underline transition-colors duration-200 cursor-pointer"
+              className="text-xs sm:text-sm font-medium text-[#0B3B8C] hover:text-[#1565C0] hover:underline transition-colors duration-200 cursor-pointer"
             >
               Back to Login
             </button>
@@ -722,9 +722,9 @@ export default function LoginCard({
 
       {authMode === 'forgot-success' && (
         <div className="text-center space-y-5" aria-live="polite">
-          <div className="w-14 h-14 rounded-full bg-[#EBF5FF] mx-auto flex items-center justify-center">
+          <div className="w-14 h-14 rounded-full bg-[#EDF3FC] border border-[#C8DAF5] mx-auto flex items-center justify-center">
             <svg
-              className="w-8 h-8 text-[#1E88E5]"
+              className="w-8 h-8 text-[#0B3B8C]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"

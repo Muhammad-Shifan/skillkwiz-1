@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import SuccessModal from '@/component/services/SuccessModal';
+import { scrollToTop } from '@/component/services/scrollToTop';
 import {
   CANDIDATE_ID_TYPES,
   COST_UNIT_CODES,
@@ -12,7 +14,7 @@ import {
   FILTER_SKILLS,
   INITIAL_CANDIDATES,
   JOB_FAMILIES,
-  SKILLS_FAMILY_MAP,
+  JOB_FAMILY_SKILLS_MAP,
 } from '@/component/services/constants';
 import type {
   Candidate,
@@ -50,11 +52,13 @@ export default function EmployerDashboard({
   const [candResume, setCandResume] = useState<File | null>(null);
   const [jobFamily, setJobFamily] = useState('');
   const [skillsFamily, setSkillsFamily] = useState('');
-  const [selectedSkills, setSelectedSkills] = useState<string[]>(['C++', 'Python']);
+  const [selectedSkillOption, setSelectedSkillOption] = useState('');
+  const [customSkillInput, setCustomSkillInput] = useState('');
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [costUnitGroup, setCostUnitGroup] = useState('HR');
   const [costUnitTeam, setCostUnitTeam] = useState('Talent Acquisition');
   const [costUnitCode, setCostUnitCode] = useState('TA-BU1');
-  const [creditCard, setCreditCard] = useState('ICIC Card');
+  const [creditCard, setCreditCard] = useState('ICICI Card');
   const [cardholderName, setCardholderName] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
@@ -80,16 +84,24 @@ export default function EmployerDashboard({
   const [reportCandidate, setReportCandidate] = useState<Candidate | null>(null);
 
   useEffect(() => {
-    if (!showRequestSuccess && !reportCandidate) return;
+    scrollToTop();
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!reportCandidate) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setShowRequestSuccess(false);
         setReportCandidate(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showRequestSuccess, reportCandidate]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [reportCandidate]);
 
   const clearAssessmentError = (field: string) => {
     setAssessmentErrors((prev) => {
@@ -127,12 +139,41 @@ export default function EmployerDashboard({
     }
   };
 
+  const availableSkillsFamilies = jobFamily
+    ? Object.keys(JOB_FAMILY_SKILLS_MAP[jobFamily] ?? {})
+    : [];
+
+  const availableFamilySkills =
+    jobFamily && skillsFamily
+      ? JOB_FAMILY_SKILLS_MAP[jobFamily]?.[skillsFamily] ?? []
+      : [];
+
+  const handleJobFamilyChange = (nextJobFamily: string) => {
+    setJobFamily(nextJobFamily);
+    setSkillsFamily('');
+    setSelectedSkillOption('');
+  };
+
   const handleSkillsFamilyChange = (family: string) => {
     setSkillsFamily(family);
-    if (family && SKILLS_FAMILY_MAP[family]) {
-      setSelectedSkills(SKILLS_FAMILY_MAP[family]);
-    } else if (!family) {
-      setSelectedSkills(['C++', 'Python']);
+    setSelectedSkillOption('');
+  };
+
+  const handleAddSkill = (skill: string) => {
+    const trimmed = skill.trim();
+    if (!trimmed) return;
+    setSelectedSkills((prev) =>
+      prev.some((item) => item.toLowerCase() === trimmed.toLowerCase())
+        ? prev
+        : [...prev, trimmed]
+    );
+  };
+
+  const handleCustomSkillKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddSkill(customSkillInput);
+      setCustomSkillInput('');
     }
   };
 
@@ -162,11 +203,13 @@ export default function EmployerDashboard({
     setCandResume(null);
     setJobFamily('');
     setSkillsFamily('');
-    setSelectedSkills(['C++', 'Python']);
+    setSelectedSkillOption('');
+    setCustomSkillInput('');
+    setSelectedSkills([]);
     setCostUnitGroup('HR');
     setCostUnitTeam('Talent Acquisition');
     setCostUnitCode('TA-BU1');
-    setCreditCard('ICIC Card');
+    setCreditCard('ICICI Card');
     setCardholderName('');
     setCardNumber('');
     setExpiryDate('');
@@ -307,13 +350,13 @@ export default function EmployerDashboard({
     <div className="w-full max-w-[880px]">
       {onSwitchToEmployeeLogin && (
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
-          <span className="text-xs sm:text-sm font-medium text-[#1E293B]">
+          <span className="text-xs sm:text-sm font-medium text-black">
             Signed in as Employer
           </span>
           <button
             type="button"
             onClick={onSwitchToEmployeeLogin}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#1E88E5] border border-slate-300 hover:border-[#1E88E5] text-xs font-medium text-[#1E293B] hover:text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0B3B8C] border border-slate-300 hover:border-[#0B3B8C] text-xs font-medium text-black hover:text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -341,12 +384,14 @@ export default function EmployerDashboard({
           type="button"
           role="tab"
           aria-selected={activeTab === 'profile'}
-          onClick={() => setActiveTab('profile')}
-          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${
-            activeTab === 'profile'
-              ? 'bg-[#1E88E5] text-white shadow-sm'
-              : 'text-[#475569] hover:text-[#6A286E] hover:bg-white/70'
-          }`}
+          onClick={() => {
+            setActiveTab('profile');
+            scrollToTop();
+          }}
+          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${activeTab === 'profile'
+              ? 'bg-[#0B3B8C] text-white shadow-sm'
+              : 'text-[#475569] hover:text-black hover:bg-white/70'
+            }`}
         >
           Profile
         </button>
@@ -354,12 +399,14 @@ export default function EmployerDashboard({
           type="button"
           role="tab"
           aria-selected={activeTab === 'assessment'}
-          onClick={() => setActiveTab('assessment')}
-          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${
-            activeTab === 'assessment'
-              ? 'bg-[#1E88E5] text-white shadow-sm'
-              : 'text-[#475569] hover:text-[#6A286E] hover:bg-white/70'
-          }`}
+          onClick={() => {
+            setActiveTab('assessment');
+            scrollToTop();
+          }}
+          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${activeTab === 'assessment'
+              ? 'bg-[#0B3B8C] text-white shadow-sm'
+              : 'text-[#475569] hover:text-black hover:bg-white/70'
+            }`}
         >
           Assessment Request
         </button>
@@ -367,12 +414,14 @@ export default function EmployerDashboard({
           type="button"
           role="tab"
           aria-selected={activeTab === 'candidates'}
-          onClick={() => setActiveTab('candidates')}
-          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${
-            activeTab === 'candidates'
-              ? 'bg-[#1E88E5] text-white shadow-sm'
-              : 'text-[#475569] hover:text-[#6A286E] hover:bg-white/70'
-          }`}
+          onClick={() => {
+            setActiveTab('candidates');
+            scrollToTop();
+          }}
+          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${activeTab === 'candidates'
+              ? 'bg-[#0B3B8C] text-white shadow-sm'
+              : 'text-[#475569] hover:text-black hover:bg-white/70'
+            }`}
         >
           Candidate List
         </button>
@@ -384,7 +433,7 @@ export default function EmployerDashboard({
           aria-label="Employer Profile"
           className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-8 shadow-lg text-[#1E293B]"
         >
-          <div className="relative w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
+          <div className="relative w-full rounded-xl bg-[#F6F9FE] border border-[#E2E8F0] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
             <button
               type="button"
               onClick={() => {
@@ -392,7 +441,7 @@ export default function EmployerDashboard({
                 setIsEditingProfile((prev) => !prev);
               }}
               aria-label="Edit Profile"
-              className="absolute top-5 right-5 text-[#1E88E5] hover:text-[#6A286E] cursor-pointer transition-colors"
+              className="absolute top-5 right-5 text-[#0B3B8C] hover:text-black cursor-pointer transition-colors"
             >
               <svg
                 className="w-5 h-5"
@@ -409,7 +458,7 @@ export default function EmployerDashboard({
               </svg>
             </button>
 
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#EBF5FF] border-2 border-[#4FC3F7]/40 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-inner">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#EDF3FC] border-2 border-[#C8DAF5] overflow-hidden flex-shrink-0 flex items-center justify-center shadow-inner">
               {profile.photoUrl ? (
                 <img
                   src={profile.photoUrl}
@@ -417,7 +466,7 @@ export default function EmployerDashboard({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-[#1E88E5] text-xs font-semibold">
+                <span className="text-[#0B3B8C] text-xs font-semibold">
                   Profile
                 </span>
               )}
@@ -425,10 +474,10 @@ export default function EmployerDashboard({
 
             {!isEditingProfile ? (
               <div className="flex-1 text-center sm:text-left pt-1 min-w-0">
-                <h2 className="text-2xl sm:text-[32px] font-bold text-[#6A286E] leading-tight break-words">
+                <h2 className="text-2xl sm:text-[32px] font-bold text-black leading-tight break-words">
                   {profile.name}
                 </h2>
-                <p className="text-base sm:text-lg text-[#1E88E5] font-semibold mt-1">
+                <p className="text-base sm:text-lg text-[#0B3B8C] font-semibold mt-1">
                   {profile.company}
                 </p>
                 <div className="mt-5 space-y-2 text-xs sm:text-sm text-[#64748B]">
@@ -452,7 +501,7 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Full Name"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 <input
                   type="text"
@@ -465,7 +514,7 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Company"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 <input
                   type="text"
@@ -478,7 +527,7 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Department"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 <input
                   type="tel"
@@ -491,12 +540,12 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Contact No"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 <div className="flex items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
+                    className="px-5 py-2 rounded-md bg-[#F73C5C] text-white text-xs sm:text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-sm"
                   >
                     Save
                   </button>
@@ -520,7 +569,7 @@ export default function EmployerDashboard({
           aria-label="Assessment Request"
           className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-10 shadow-lg text-[#1E293B]"
         >
-          <h1 className="text-2xl sm:text-[30px] font-bold text-center text-[#6A286E] leading-tight mb-7">
+          <h1 className="text-2xl sm:text-[30px] font-bold text-center text-black leading-tight mb-7">
             Employer Skill
             <br />
             Assessment Request
@@ -542,7 +591,7 @@ export default function EmployerDashboard({
                       setCandFirstName(e.target.value);
                       clearAssessmentError('candFirstName');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                   />
                   {assessmentErrors.candFirstName && (
                     <p role="alert" className="text-xs text-red-600 mt-1">
@@ -560,7 +609,7 @@ export default function EmployerDashboard({
                       setCandLastName(e.target.value);
                       clearAssessmentError('candLastName');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                   />
                   {assessmentErrors.candLastName && (
                     <p role="alert" className="text-xs text-red-600 mt-1">
@@ -585,7 +634,7 @@ export default function EmployerDashboard({
                   setCandEmail(e.target.value);
                   clearAssessmentError('candEmail');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
               />
               {assessmentErrors.candEmail && (
                 <p role="alert" className="text-xs text-red-600 mt-1">
@@ -609,7 +658,7 @@ export default function EmployerDashboard({
                   setCandPhone(e.target.value.replace(/[^\d+]/g, ''));
                   clearAssessmentError('candPhone');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
               />
               {assessmentErrors.candPhone && (
                 <p role="alert" className="text-xs text-red-600 mt-1">
@@ -627,7 +676,7 @@ export default function EmployerDashboard({
                 aria-label="Candidate ID Type"
                 value={candIdType}
                 onChange={(e) => setCandIdType(e.target.value)}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
               >
                 {CANDIDATE_ID_TYPES.map((idType) => (
                   <option key={idType} value={idType}>
@@ -652,9 +701,9 @@ export default function EmployerDashboard({
               <button
                 type="button"
                 onClick={() => resumeInputRef.current?.click()}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] hover:bg-[#EBF5FF] border border-[#CBD5E1] hover:border-[#1E88E5] text-[#1E293B] text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] hover:bg-[#EDF3FC] border border-[#CBD5E1] hover:border-[#0B3B8C] text-[#1E293B] text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
               >
-                <svg className="w-4 h-4 text-[#1E88E5] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg className="w-4 h-4 text-[#0B3B8C] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="17 8 12 3 7 8" />
                   <line x1="12" y1="3" x2="12" y2="15" />
@@ -663,9 +712,9 @@ export default function EmployerDashboard({
               </button>
 
               {candResume && (
-                <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#EBF5FF] border border-[#1E88E5]/30 flex items-center justify-between gap-3 text-xs text-[#1E293B]">
+                <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] flex items-center justify-between gap-3 text-xs text-[#1E293B]">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <svg className="w-4 h-4 text-[#1E88E5] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <svg className="w-4 h-4 text-[#0B3B8C] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" />
                       <path d="m9 12 2 2 4-4" />
                     </svg>
@@ -690,17 +739,19 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+              <label className="block text-xs sm:text-sm font-medium text-black mb-2">
                 Skills
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3">
                 <select
                   aria-label="Job Family"
                   value={jobFamily}
-                  onChange={(e) => setJobFamily(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  onChange={(e) => handleJobFamilyChange(e.target.value)}
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 >
-                  <option value="">Job Family</option>
+                  <option value="" disabled>
+                    Select Job Family
+                  </option>
                   {JOB_FAMILIES.map((jf) => (
                     <option key={jf} value={jf}>
                       {jf}
@@ -711,11 +762,14 @@ export default function EmployerDashboard({
                 <select
                   aria-label="Skills Family"
                   value={skillsFamily}
+                  disabled={!jobFamily}
                   onChange={(e) => handleSkillsFamilyChange(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <option value="">Skills Family</option>
-                  {Object.keys(SKILLS_FAMILY_MAP).map((sf) => (
+                  <option value="" disabled>
+                    Select Skills Family
+                  </option>
+                  {availableSkillsFamilies.map((sf) => (
                     <option key={sf} value={sf}>
                       {sf}
                     </option>
@@ -723,19 +777,112 @@ export default function EmployerDashboard({
                 </select>
               </div>
 
-              <div className="w-full min-h-[46px] px-3.5 py-2.5 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] flex flex-wrap items-center gap-2">
-                {selectedSkills.map((skill) => (
-                  <button
-                    key={skill}
-                    type="button"
-                    onClick={() => handleRemoveSkillPill(skill)}
-                    aria-label={`Remove skill ${skill}`}
-                    title="Click to remove"
-                    className="px-3.5 py-1 rounded-full bg-[#EBF5FF] border border-[#1E88E5]/30 text-[#1565C0] text-xs font-semibold hover:bg-[#4FC3F7]/25 transition-colors cursor-pointer"
+              {skillsFamily && availableFamilySkills.length > 0 && (
+                <div className="space-y-2.5 mb-3">
+                  <select
+                    aria-label="Select Skill"
+                    value={selectedSkillOption}
+                    onChange={(e) => {
+                      handleAddSkill(e.target.value);
+                      setSelectedSkillOption('');
+                    }}
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                   >
-                    {skill}
-                  </button>
-                ))}
+                    <option value="" disabled>
+                      Select Skill to Add
+                    </option>
+                    {availableFamilySkills.map((skill) => {
+                      const alreadyAdded = selectedSkills.some(
+                        (s) => s.toLowerCase() === skill.toLowerCase()
+                      );
+                      return (
+                        <option
+                          key={skill}
+                          value={skill}
+                          disabled={alreadyAdded}
+                        >
+                          {alreadyAdded ? `${skill} (Added)` : skill}
+                        </option>
+                      );
+                    })}
+                  </select>
+
+                  <div
+                    className="flex flex-wrap items-center gap-2"
+                    role="group"
+                    aria-label="Quick-add skills"
+                  >
+                    {availableFamilySkills.map((skill) => {
+                      const alreadyAdded = selectedSkills.some(
+                        (s) => s.toLowerCase() === skill.toLowerCase()
+                      );
+                      return (
+                        <button
+                          key={skill}
+                          type="button"
+                          disabled={alreadyAdded}
+                          onClick={() => handleAddSkill(skill)}
+                          className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                            alreadyAdded
+                              ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                              : 'bg-white text-[#0B3B8C] border-[#C8DAF5] hover:bg-[#EDF3FC] cursor-pointer'
+                          }`}
+                        >
+                          + {skill}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="w-full rounded-md bg-[#F6F9FE] border border-[#CBD5E1] p-3 space-y-2.5 focus-within:border-[#0B3B8C] focus-within:ring-2 focus-within:ring-[#0B3B8C]/20">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
+                  <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                    {selectedSkills.length === 0 ? (
+                      <span className="text-xs sm:text-sm text-[#64748B]">
+                        Select a Job Family and Skills Family to add skills...
+                      </span>
+                    ) : (
+                      selectedSkills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#EDF3FC] text-[#0B3B8C] border border-[#C8DAF5]"
+                        >
+                          <span>{skill}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSkillPill(skill)}
+                            aria-label={`Remove ${skill}`}
+                            className="inline-flex items-center justify-center w-4 h-4 rounded-full text-[#0B3B8C] hover:bg-[#C8DAF5]/60 hover:text-black transition-colors cursor-pointer leading-none"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))
+                    )}
+                  </div>
+
+                  {selectedSkills.length >= 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSkills([])}
+                      className="text-xs font-medium text-[#64748B] hover:text-[#F73C5C] transition-colors cursor-pointer flex-shrink-0"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
+
+                <input
+                  type="text"
+                  aria-label="Add custom skill"
+                  placeholder="Type a custom skill and press Enter..."
+                  value={customSkillInput}
+                  onChange={(e) => setCustomSkillInput(e.target.value)}
+                  onKeyDown={handleCustomSkillKeyDown}
+                  className="w-full pt-2 border-t border-[#E2E8F0] bg-transparent text-xs sm:text-sm text-black placeholder-[#64748B] outline-none"
+                />
               </div>
             </div>
 
@@ -748,7 +895,7 @@ export default function EmployerDashboard({
                   aria-label="Cost Unit Group"
                   value={costUnitGroup}
                   onChange={(e) => setCostUnitGroup(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 >
                   {COST_UNIT_GROUPS.map((group) => (
                     <option key={group} value={group}>
@@ -761,7 +908,7 @@ export default function EmployerDashboard({
                   aria-label="Cost Unit Team"
                   value={costUnitTeam}
                   onChange={(e) => setCostUnitTeam(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 >
                   {COST_UNIT_TEAMS.map((team) => (
                     <option key={team} value={team}>
@@ -775,7 +922,7 @@ export default function EmployerDashboard({
                 aria-label="Cost Unit Code"
                 value={costUnitCode}
                 onChange={(e) => setCostUnitCode(e.target.value)}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
               >
                 {COST_UNIT_CODES.map((code) => (
                   <option key={code} value={code}>
@@ -794,7 +941,7 @@ export default function EmployerDashboard({
                 aria-label="Credit Card Type"
                 value={creditCard}
                 onChange={(e) => setCreditCard(e.target.value)}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
               >
                 {CREDIT_CARD_OPTIONS.map((card) => (
                   <option key={card} value={card}>
@@ -818,7 +965,7 @@ export default function EmployerDashboard({
                   setCardholderName(e.target.value);
                   clearAssessmentError('cardholderName');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
               />
               {assessmentErrors.cardholderName && (
                 <p role="alert" className="text-xs text-red-600 mt-1">
@@ -842,7 +989,7 @@ export default function EmployerDashboard({
                   setCardNumber(formatCardNumber(e.target.value));
                   clearAssessmentError('cardNumber');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
               />
               {assessmentErrors.cardNumber && (
                 <p role="alert" className="text-xs text-red-600 mt-1">
@@ -868,7 +1015,7 @@ export default function EmployerDashboard({
                     setExpiryDate(formatExpiry(e.target.value));
                     clearAssessmentError('expiryDate');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 {assessmentErrors.expiryDate && (
                   <p role="alert" className="text-xs text-red-600 mt-1">
@@ -893,7 +1040,7 @@ export default function EmployerDashboard({
                     setCvv(e.target.value.replace(/\D/g, ''));
                     clearAssessmentError('cvv');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 {assessmentErrors.cvv && (
                   <p role="alert" className="text-xs text-red-600 mt-1">
@@ -918,7 +1065,7 @@ export default function EmployerDashboard({
                     setBillingAddress(e.target.value);
                     clearAssessmentError('billingAddress');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 {assessmentErrors.billingAddress && (
                   <p role="alert" className="text-xs text-red-600 mt-1">
@@ -941,7 +1088,7 @@ export default function EmployerDashboard({
                     setBillingZip(e.target.value);
                     clearAssessmentError('billingZip');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
                 />
                 {assessmentErrors.billingZip && (
                   <p role="alert" className="text-xs text-red-600 mt-1">
@@ -952,7 +1099,7 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label className="w-full px-4 py-3.5 rounded-md bg-[#EBF5FF] border border-[#1E88E5]/25 border-l-4 border-l-[#1E88E5] flex items-start gap-3 text-xs sm:text-[13px] text-[#1565C0] leading-relaxed cursor-pointer">
+              <label className="w-full px-4 py-3.5 rounded-md bg-red-50 border border-red-200 border-l-4 border-l-red-600 flex items-start gap-3 text-xs sm:text-[13px] text-red-900 font-medium leading-relaxed cursor-pointer">
                 <input
                   type="checkbox"
                   checked={authorizePayment}
@@ -960,10 +1107,10 @@ export default function EmployerDashboard({
                     setAuthorizePayment(e.target.checked);
                     clearAssessmentError('authorizePayment');
                   }}
-                  className="w-4 h-4 mt-0.5 accent-[#1E88E5] flex-shrink-0 cursor-pointer"
+                  className="w-4 h-4 mt-0.5 accent-red-600 flex-shrink-0 cursor-pointer"
                 />
                 <span>
-                  I authorize Delos Infosystems Private Limited to debit the
+                  I authorize Delos Infosystems Private Limited (SkillKwiz) to debit the
                   credit card account stated above for US $40 as payment for
                   conducting the skill assessment of specified job candidate.
                 </span>
@@ -978,7 +1125,7 @@ export default function EmployerDashboard({
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <button
                 type="submit"
-                className="px-9 py-2.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
+                className="px-9 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
               >
                 Submit
               </button>
@@ -1002,7 +1149,7 @@ export default function EmployerDashboard({
         >
           <form
             onSubmit={handleCandidateSearch}
-            className="w-full rounded-2xl md:rounded-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2.5 mb-6 flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-0 shadow-sm"
+            className="w-full rounded-2xl md:rounded-full bg-[#F6F9FE] border border-[#CBD5E1] px-3 py-2.5 mb-6 flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-0 shadow-sm"
           >
             <div className="flex items-center gap-2 px-3 py-1.5 flex-1 min-w-0 border-b md:border-b-0 md:border-r border-[#E2E8F0]">
               <svg className="w-4 h-4 text-[#64748B] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -1054,13 +1201,13 @@ export default function EmployerDashboard({
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="text-xs sm:text-sm text-[#64748B] hover:text-[#6A286E] px-2 cursor-pointer transition-colors"
+                className="text-xs sm:text-sm text-[#64748B] hover:text-black px-2 cursor-pointer transition-colors"
               >
                 Clear
               </button>
               <button
                 type="submit"
-                className="px-6 py-2 rounded-full bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
+                className="px-6 py-2 rounded-full bg-[#F73C5C] text-white text-xs sm:text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-sm"
               >
                 Search
               </button>
@@ -1068,8 +1215,8 @@ export default function EmployerDashboard({
           </form>
 
           <div className="grid grid-cols-1 md:grid-cols-[195px_1fr] gap-5 items-start">
-            <aside className="rounded-xl bg-[#F8FAFC] p-5 border border-[#E2E8F0]">
-              <h2 className="text-base font-bold text-[#6A286E] pb-3 border-b border-[#E2E8F0] mb-4">
+            <aside className="rounded-xl bg-[#F6F9FE] p-5 border border-[#E2E8F0]">
+              <h2 className="text-base font-bold text-black pb-3 border-b border-[#E2E8F0] mb-4">
                 Filter
               </h2>
 
@@ -1087,7 +1234,7 @@ export default function EmployerDashboard({
                         type="checkbox"
                         checked={selectedGenders.includes(gender)}
                         onChange={() => toggleGenderFilter(gender)}
-                        className="w-3.5 h-3.5 accent-[#1E88E5] rounded cursor-pointer"
+                        className="w-3.5 h-3.5 accent-[#0B3B8C] rounded cursor-pointer"
                       />
                       <span>{gender}</span>
                     </label>
@@ -1111,7 +1258,7 @@ export default function EmployerDashboard({
                         type="checkbox"
                         checked={selectedFilterSkills.includes(skill)}
                         onChange={() => toggleSkillFilter(skill)}
-                        className="w-3.5 h-3.5 accent-[#1E88E5] rounded cursor-pointer"
+                        className="w-3.5 h-3.5 accent-[#0B3B8C] rounded cursor-pointer"
                       />
                       <span>{skill}</span>
                     </label>
@@ -1122,14 +1269,14 @@ export default function EmployerDashboard({
 
             <div className="flex flex-col gap-3.5 min-w-0">
               {filteredCandidates.length === 0 ? (
-                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-8 text-center text-sm text-[#64748B]">
+                <div className="rounded-xl bg-[#F6F9FE] border border-[#E2E8F0] p-8 text-center text-sm text-[#64748B]">
                   No candidates match the selected filters.
                 </div>
               ) : (
                 filteredCandidates.map((cand) => (
                   <div
                     key={cand.id}
-                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#4FC3F7] transition-colors px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="rounded-xl bg-[#F6F9FE] border border-[#E2E8F0] hover:border-[#0B3B8C]/50 transition-colors px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div
@@ -1147,10 +1294,10 @@ export default function EmployerDashboard({
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-[#64748B]">
                           <span>Skills: <span className="text-[#1E293B] font-medium">{cand.skills.join(', ')}</span></span>
                           <span className="text-slate-300">|</span>
-                          <span>Percentile Score: <span className="text-[#1E88E5] font-semibold">{cand.percentile}</span></span>
+                          <span>Percentile Score: <span className="text-[#0B3B8C] font-semibold">{cand.percentile}</span></span>
                           <span className="text-slate-300">|</span>
                           <span className="inline-flex items-center gap-1">
-                            <svg className="w-3.5 h-3.5 text-[#1E88E5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <svg className="w-3.5 h-3.5 text-[#0B3B8C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                               <circle cx="12" cy="10" r="3" />
                             </svg>
@@ -1163,7 +1310,7 @@ export default function EmployerDashboard({
                     <button
                       type="button"
                       onClick={() => setReportCandidate(cand)}
-                      className="self-start sm:self-center px-5 py-2 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer flex-shrink-0 shadow-sm"
+                      className="self-start sm:self-center px-5 py-2 rounded-md bg-[#F73C5C] text-white text-xs sm:text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer flex-shrink-0 shadow-sm"
                     >
                       View Report
                     </button>
@@ -1175,47 +1322,32 @@ export default function EmployerDashboard({
         </div>
       )}
 
-      {showRequestSuccess && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="request-success-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
-        >
-          <div className="w-full max-w-[380px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2E8F0] px-6 py-8 sm:px-8 sm:py-9 text-center shadow-2xl">
-            <div className="w-14 h-14 rounded-full bg-[#EBF5FF] mx-auto flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-[#1E88E5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </div>
-            <h2 id="request-success-title" className="text-2xl font-bold text-[#6A286E] mb-2">
-              Request Submitted!
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-6">
-              Skill assessment request has been created successfully.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setShowRequestSuccess(false);
-                handleAssessmentReset();
-                setActiveTab('candidates');
-              }}
-              className="px-8 py-2.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
-            >
-              View Candidates
-            </button>
-          </div>
-        </div>
-      )}
+      <SuccessModal
+        isOpen={showRequestSuccess}
+        titleId="request-success-title"
+        title="Request Submitted!"
+        message="Skill assessment request has been created successfully."
+        primaryLabel="View Candidates"
+        onPrimary={() => {
+          setShowRequestSuccess(false);
+          handleAssessmentReset();
+          setActiveTab('candidates');
+          scrollToTop();
+        }}
+        onClose={() => {
+          setShowRequestSuccess(false);
+          handleAssessmentReset();
+          setActiveTab('candidates');
+          scrollToTop();
+        }}
+      />
 
       {reportCandidate && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="candidate-report-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 backdrop-blur-md p-4"
         >
           <div className="w-full max-w-[440px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xl text-[#1E293B]">
             <div className="flex items-center gap-4 mb-5">
@@ -1225,7 +1357,7 @@ export default function EmployerDashboard({
                 {reportCandidate.avatarLetter}
               </div>
               <div className="min-w-0">
-                <h2 id="candidate-report-title" className="text-lg font-bold text-[#6A286E] truncate">
+                <h2 id="candidate-report-title" className="text-lg font-bold text-black truncate">
                   {reportCandidate.name}
                 </h2>
                 <p className="text-xs text-[#64748B]">
@@ -1234,10 +1366,10 @@ export default function EmployerDashboard({
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2.5 text-sm mb-6">
+            <div className="rounded-xl bg-[#F6F9FE] border border-[#E2E8F0] p-4 space-y-2.5 text-sm mb-6">
               <div className="flex justify-between gap-4">
                 <span className="text-[#64748B]">Percentile Score</span>
-                <span className="font-bold text-[#1E88E5]">
+                <span className="font-bold text-[#0B3B8C]">
                   {reportCandidate.percentile}%
                 </span>
               </div>
@@ -1261,7 +1393,7 @@ export default function EmployerDashboard({
                   {reportCandidate.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="px-3 py-1 rounded-full bg-[#EBF5FF] border border-[#1E88E5]/25 text-[#1565C0] text-xs font-semibold"
+                      className="px-3 py-1 rounded-full bg-[#EDF3FC] border border-[#C8DAF5] text-[#1565C0] text-xs font-semibold"
                     >
                       {skill}
                     </span>
@@ -1274,7 +1406,7 @@ export default function EmployerDashboard({
               <button
                 type="button"
                 onClick={() => setReportCandidate(null)}
-                className="px-6 py-2 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-sm font-semibold transition-all cursor-pointer shadow-sm"
+                className="px-6 py-2 rounded-md bg-[#F73C5C] text-white text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-sm"
               >
                 Close
               </button>

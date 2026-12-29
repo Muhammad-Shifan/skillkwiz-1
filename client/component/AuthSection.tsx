@@ -97,8 +97,8 @@ export default function AuthSection() {
   };
 
   return (
-    <section className="w-full bg-[#06183b] py-16 px-4 sm:px-6">
-      <div className="max-w-[960px] mx-auto rounded-lg overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-2xl">
+    <section className="w-full bg-[#F6F9FE] py-16 px-4 sm:px-6">
+      <div className="max-w-[960px] mx-auto rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-xl border border-[#C8DAF5]">
         <div className="bg-white flex items-center justify-center p-8 sm:p-10">
           <div className="w-full max-w-[340px] flex flex-col items-center justify-center text-center py-4">
             <h2 className="text-3xl sm:text-[34px] font-extrabold uppercase tracking-tight leading-[1.08] select-none">
@@ -236,14 +236,14 @@ export default function AuthSection() {
           </div>
         </div>
 
-        <div className="bg-[#00408c] p-6 sm:p-10 flex flex-col justify-center text-white">
-          <div className="flex bg-[#002f6c] rounded-md p-0.5 mb-6 overflow-hidden">
+        <div className="bg-gradient-to-br from-[#0B3B8C] to-[#072459] p-6 sm:p-10 flex flex-col justify-center text-white">
+          <div className="flex bg-[#061B44]/70 rounded-md p-0.5 mb-6 overflow-hidden">
             <button
               type="button"
               onClick={() => handleModeSwitch('signin')}
               className={`flex-1 py-2.5 text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
                 mode === 'signin'
-                  ? 'bg-[#ef4460] text-white'
+                  ? 'bg-[#F73C5C] text-white'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -254,7 +254,7 @@ export default function AuthSection() {
               onClick={() => handleModeSwitch('signup')}
               className={`flex-1 py-2.5 text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
                 mode === 'signup'
-                  ? 'bg-[#ef4460] text-white'
+                  ? 'bg-[#F73C5C] text-white'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -267,13 +267,13 @@ export default function AuthSection() {
           </h2>
 
           {mode === 'signup' && (
-            <div className="flex bg-[#002f6c] rounded-md p-0.5 mb-4 overflow-hidden">
+            <div className="flex bg-[#061B44]/70 rounded-md p-0.5 mb-4 overflow-hidden">
               <button
                 type="button"
                 onClick={() => handleRoleSwitch('employee')}
                 className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
                   role === 'employee'
-                    ? 'bg-[#0099e5] text-white'
+                    ? 'bg-[#F73C5C] text-white'
                     : 'text-white/90 hover:text-white'
                 }`}
               >
@@ -284,7 +284,7 @@ export default function AuthSection() {
                 onClick={() => handleRoleSwitch('employer')}
                 className={`flex-1 py-2 text-xs sm:text-sm font-semibold rounded transition-colors cursor-pointer text-center ${
                   role === 'employer'
-                    ? 'bg-[#0099e5] text-white'
+                    ? 'bg-[#F73C5C] text-white'
                     : 'text-white/90 hover:text-white'
                 }`}
               >
@@ -417,7 +417,7 @@ export default function AuthSection() {
 
             <button
               type="submit"
-              className="w-full bg-[#ef4460] hover:bg-[#dc3551] text-white font-semibold py-3 rounded-md transition-colors cursor-pointer mt-1.5 text-[15px]"
+              className="w-full bg-[#F73C5C] text-white font-semibold py-3 rounded-md transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer mt-1.5 text-[15px]"
             >
               {mode === 'signin' ? 'Sign In' : 'Sign Up'}
             </button>

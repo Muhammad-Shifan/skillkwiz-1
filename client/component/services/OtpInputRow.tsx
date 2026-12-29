@@ -85,7 +85,7 @@ export default function OtpInputRow({
 
   return (
     <div className="mt-2.5">
-      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 focus-within:border-[#1E88E5] focus-within:ring-2 focus-within:ring-[#1E88E5]/20 transition-colors">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] px-3 py-2 focus-within:border-[#0B3B8C] focus-within:ring-2 focus-within:ring-[#0B3B8C]/20 transition-colors">
         <input
           ref={inputRef}
           id={id}
@@ -101,14 +101,14 @@ export default function OtpInputRow({
           onKeyDown={handleKeyDown}
           onChange={handleChange}
           onPaste={handlePaste}
-          className="min-w-0 flex-1 bg-transparent px-1 py-1 text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm tracking-widest outline-none disabled:opacity-70"
+          className="min-w-0 flex-1 bg-transparent px-1 py-1 text-black placeholder-[#64748B] text-xs sm:text-sm tracking-widest outline-none disabled:opacity-70"
         />
 
         {isVerified ? (
           <span
             role="status"
             aria-live="polite"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#EBF5FF] border border-[#1E88E5]/30 text-[#1565C0] text-xs font-semibold whitespace-nowrap flex-shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#EDF3FC] border border-[#C8DAF5] text-[#0B3B8C] text-xs font-semibold whitespace-nowrap flex-shrink-0"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -128,7 +128,7 @@ export default function OtpInputRow({
               type="button"
               disabled={isVerifying || isResending}
               onClick={onVerify}
-              className="px-3 py-1 rounded bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] disabled:opacity-60 text-white text-xs font-semibold transition-all cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+              className="px-3 py-1 rounded bg-[#F73C5C] disabled:opacity-60 text-white text-xs font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
             >
               {isVerifying ? 'Verifying...' : 'Verify OTP'}
             </button>
@@ -136,7 +136,7 @@ export default function OtpInputRow({
               type="button"
               disabled={cooldown > 0 || isResending || isVerifying}
               onClick={onResend}
-              className="px-2 py-1 text-xs font-medium text-[#1E88E5] hover:text-[#6A286E] disabled:text-slate-400 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              className="px-2 py-1 text-xs font-medium text-[#0B3B8C] hover:text-[#1565C0] hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               {isResending
                 ? 'Sending...'
@@ -151,18 +151,18 @@ export default function OtpInputRow({
       {!isVerified && previewMode && previewOtp && (
         <div
           aria-live="polite"
-          className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded bg-[#EBF5FF] border border-[#4FC3F7]/40 text-xs text-[#1E293B]"
+          className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded bg-[#EDF3FC] border border-[#C8DAF5] text-xs text-[#1E293B]"
         >
           <span>
             Preview OTP:{' '}
-            <strong className="font-mono tracking-wider text-[#6A286E]">
+            <strong className="font-mono tracking-wider text-[#0B3B8C]">
               {previewOtp}
             </strong>
           </span>
           <button
             type="button"
             onClick={() => onChange(previewOtp)}
-            className="px-2 py-0.5 rounded bg-white hover:bg-[#6A286E] text-[#1E88E5] hover:text-white border border-[#1E88E5]/20 font-semibold transition-colors cursor-pointer"
+            className="px-2.5 py-0.5 rounded bg-[#F73C5C] text-white font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer"
           >
             Fill OTP
           </button>

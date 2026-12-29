@@ -31,7 +31,7 @@ export default function Header() {
   }, [isMenuOpen]);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 w-full h-24 bg-white border-b border-gray-100 shadow-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 w-full h-24 bg-white border-b border-gray-100 shadow-sm print:hidden">
       <div className="max-w-7xl mx-auto h-full px-6 md:px-10 flex items-center justify-between">
         <Link href="/" className="flex items-center" onClick={() => setIsMenuOpen(false)}>
           <img
@@ -53,8 +53,8 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 className={`text-base transition-colors duration-200 ${isActive
-                    ? 'font-semibold text-[#1E88E5] hover:text-[#6A286E]'
-                    : 'font-medium text-[#1E293B] hover:text-[#6A286E]'
+                    ? 'font-semibold text-[#69226F]'
+                    : 'font-medium text-black hover:text-[#69226F]'
                   }`}
               >
                 {link.name}
@@ -69,7 +69,7 @@ export default function Header() {
           aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-nav-menu"
-          className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md text-gray-800 hover:text-[#5b2c5e] hover:bg-gray-100 transition-colors cursor-pointer text-2xl leading-none"
+          className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md text-black hover:text-[#69226F] hover:bg-gray-100 transition-colors duration-200 cursor-pointer text-2xl leading-none"
         >
           {isMenuOpen ? '✕' : '☰'}
         </button>
@@ -93,8 +93,8 @@ export default function Header() {
                 href={link.href}
                 onClick={() => setIsMenuOpen(false)}
                 className={`w-full text-center py-2 text-base rounded-md transition-colors duration-200 ${isActive
-                    ? 'font-semibold text-[#1E88E5] bg-[#1E88E5]/10 hover:text-[#6A286E]'
-                    : 'font-medium text-[#1E293B] hover:text-[#6A286E] hover:bg-gray-50'
+                    ? 'font-semibold text-[#69226F] bg-[#69226F]/5'
+                    : 'font-medium text-black hover:text-[#69226F] hover:bg-gray-50'
                   }`}
               >
                 {link.name}

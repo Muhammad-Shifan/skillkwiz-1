@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import EmployerDashboard from '@/component/EmployerDashboard';
 import LoginCard from '@/component/services/LoginCard';
 import OtpInputRow from '@/component/services/OtpInputRow';
+import SuccessModal from '@/component/services/SuccessModal';
+import { scrollToTop } from '@/component/services/scrollToTop';
 import {
   COUNTRIES,
   DEPARTMENTS,
@@ -18,12 +20,17 @@ export default function ServicesContent() {
   const [step, setStep] = useState<ServiceStep>('login');
   const [role, setRole] = useState<UserRole>('employee');
   const [loginResetTrigger, setLoginResetTrigger] = useState(0);
+  const [cameFromRegistration, setCameFromRegistration] = useState(false);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regConfirmPassword, setRegConfirmPassword] = useState('');
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false);
   const [authorizedToPay, setAuthorizedToPay] = useState<'' | 'yes' | 'no'>('');
   const [authorizationDetails, setAuthorizationDetails] = useState('');
   const [department, setDepartment] = useState('');
@@ -64,7 +71,12 @@ export default function ServicesContent() {
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [scheduleErrors, setScheduleErrors] = useState<Record<string, string>>({});
+  const [showRegistrationSuccess, setShowRegistrationSuccess] = useState(false);
   const [showThankYouModal, setShowThankYouModal] = useState(false);
+
+  useEffect(() => {
+    scrollToTop();
+  }, [step, role]);
 
   useEffect(() => {
     return () => {
@@ -351,6 +363,16 @@ export default function ServicesContent() {
         ? 'Please verify your phone OTP.'
         : 'Please request and verify your phone OTP.';
     }
+    if (!regPassword) {
+      errors.password = 'Password is required.';
+    } else if (regPassword.length < 8) {
+      errors.password = 'Password must be at least 8 characters.';
+    }
+    if (!regConfirmPassword) {
+      errors.confirmPassword = 'Confirm Password is required.';
+    } else if (regPassword !== regConfirmPassword) {
+      errors.confirmPassword = 'Passwords do not match.';
+    }
 
     if (role === 'employee') {
       if (!resumeFile) {
@@ -374,7 +396,7 @@ export default function ServicesContent() {
     setRegErrors(errors);
 
     if (Object.keys(errors).length === 0) {
-      setStep('success');
+      setShowRegistrationSuccess(true);
     }
   };
 
@@ -384,6 +406,10 @@ export default function ServicesContent() {
     setCompanyName('');
     setRegEmail('');
     setPhone('');
+    setRegPassword('');
+    setRegConfirmPassword('');
+    setShowRegPassword(false);
+    setShowRegConfirmPassword(false);
     setAuthorizedToPay('');
     setAuthorizationDetails('');
     setDepartment('');
@@ -414,10 +440,12 @@ export default function ServicesContent() {
     setDate('');
     setTime('');
     setScheduleErrors({});
+    setShowRegistrationSuccess(false);
     setShowThankYouModal(false);
     setRole(targetRole);
     setLoginResetTrigger((n) => n + 1);
     setStep('login');
+    scrollToTop();
   };
 
   const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -493,18 +521,34 @@ export default function ServicesContent() {
     setDate('');
     setTime('');
     setScheduleErrors({});
+    scrollToTop();
+  };
+
+  const handleContinueFromRegistrationSuccess = () => {
+    setShowRegistrationSuccess(false);
+    setStep(role === 'employer' ? 'employerDashboard' : 'schedule');
+    scrollToTop();
   };
 
   return (
     <>
-      <main className="min-h-[calc(100vh-96px)] w-full flex flex-col items-center justify-start px-4 pt-6 pb-24">
+      <main className="min-h-[calc(100vh-96px)] w-full flex flex-col items-center justify-start px-4 pt-8 sm:pt-12 pb-24">
         {step === 'login' && (
           <LoginCard
             role={role}
             resetTrigger={loginResetTrigger}
             onRoleChange={handleRoleChange}
-            onLoginSuccess={() => setStep('register')}
-            onGoToSignUp={() => setStep('register')}
+            onLoginSuccess={(email) => {
+              setRegEmail(email);
+              setCameFromRegistration(false);
+              setStep(role === 'employer' ? 'employerDashboard' : 'schedule');
+              scrollToTop();
+            }}
+            onGoToSignUp={() => {
+              setCameFromRegistration(true);
+              setStep('register');
+              scrollToTop();
+            }}
           />
         )}
 
@@ -518,7 +562,7 @@ export default function ServicesContent() {
                     role === 'employer' ? 'employee' : 'employer'
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#1E88E5] border border-[#E2E8F0] hover:border-[#1E88E5] text-xs font-medium text-[#1E293B] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F6F9FE] hover:bg-[#0B3B8C] border border-[#E2E8F0] hover:border-[#0B3B8C] text-xs font-medium text-black hover:text-white transition-colors cursor-pointer whitespace-nowrap"
               >
                 {role === 'employer'
                   ? 'Switch to Employee Login'
@@ -526,7 +570,7 @@ export default function ServicesContent() {
               </button>
             </div>
 
-            <h1 className="text-2xl sm:text-[28px] font-bold text-center text-[#6A286E] mb-7">
+            <h1 className="text-2xl sm:text-[28px] font-bold text-center text-black mb-7">
               {role === 'employee'
                 ? 'Employee Registration'
                 : 'Employer Registration'}
@@ -534,8 +578,8 @@ export default function ServicesContent() {
 
             <form onSubmit={handleRegisterSubmit} noValidate className="space-y-5">
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
-                  Name <span className="text-[#F84266]">*</span>
+                <label className="block text-xs sm:text-sm font-medium text-black mb-2">
+                  Name <span className="text-[#F73C5C]">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
@@ -548,7 +592,7 @@ export default function ServicesContent() {
                         setFirstName(e.target.value);
                         clearRegError('firstName');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                      className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                     />
                     {regErrors.firstName && (
                       <p role="alert" className="text-xs text-red-600 mt-1.5">
@@ -566,7 +610,7 @@ export default function ServicesContent() {
                         setLastName(e.target.value);
                         clearRegError('lastName');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                      className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                     />
                     {regErrors.lastName && (
                       <p role="alert" className="text-xs text-red-600 mt-1.5">
@@ -579,8 +623,8 @@ export default function ServicesContent() {
 
               {role === 'employer' && (
                 <div>
-                  <label htmlFor="reg-company" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
-                    Company <span className="text-[#F84266]">*</span>
+                  <label htmlFor="reg-company" className="block text-xs sm:text-sm font-medium text-black mb-2">
+                    Company <span className="text-[#F73C5C]">*</span>
                   </label>
                   <input
                     id="reg-company"
@@ -592,7 +636,7 @@ export default function ServicesContent() {
                       setCompanyName(e.target.value);
                       clearRegError('companyName');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                   />
                   {regErrors.companyName && (
                     <p role="alert" className="text-xs text-red-600 mt-1.5">
@@ -603,10 +647,10 @@ export default function ServicesContent() {
               )}
 
               <div>
-                <label htmlFor="reg-email" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
-                  Email <span className="text-[#F84266]">*</span>
+                <label htmlFor="reg-email" className="block text-xs sm:text-sm font-medium text-black mb-2">
+                  Email <span className="text-[#F73C5C]">*</span>
                 </label>
-                <div className="flex rounded-md overflow-hidden bg-[#F8FAFC] border border-[#CBD5E1] focus-within:border-[#1E88E5] focus-within:ring-2 focus-within:ring-[#1E88E5]/20 transition-colors">
+                <div className="flex rounded-md overflow-hidden bg-[#F6F9FE] border border-[#CBD5E1] focus-within:border-[#0B3B8C] focus-within:ring-2 focus-within:ring-[#0B3B8C]/20 transition-colors">
                   <input
                     id="reg-email"
                     type="email"
@@ -618,13 +662,13 @@ export default function ServicesContent() {
                       resetEmailOtpState();
                       clearRegError('email');
                     }}
-                    className="min-w-0 flex-1 px-4 py-3 bg-transparent text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none"
+                    className="min-w-0 flex-1 px-4 py-3 bg-transparent text-black placeholder-[#64748B] text-xs sm:text-sm outline-none"
                   />
                   <button
                     type="button"
                     disabled={emailOtpSending}
                     onClick={handleGetEmailOtp}
-                    className="px-3.5 sm:px-4 bg-[#F1F5F9] hover:bg-[#EBF5FF] border-l border-[#CBD5E1] text-xs sm:text-sm font-semibold text-[#1E88E5] hover:text-[#6A286E] disabled:opacity-60 transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
+                    className="px-3.5 sm:px-4 bg-[#F73C5C] text-xs sm:text-sm font-semibold text-white disabled:opacity-60 transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
                   >
                     {emailOtpSending
                       ? 'Sending...'
@@ -664,10 +708,10 @@ export default function ServicesContent() {
               </div>
 
               <div>
-                <label htmlFor="reg-phone" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
-                  Phone <span className="text-[#F84266]">*</span>
+                <label htmlFor="reg-phone" className="block text-xs sm:text-sm font-medium text-black mb-2">
+                  Phone <span className="text-[#F73C5C]">*</span>
                 </label>
-                <div className="flex rounded-md overflow-hidden bg-[#F8FAFC] border border-[#CBD5E1] focus-within:border-[#1E88E5] focus-within:ring-2 focus-within:ring-[#1E88E5]/20 transition-colors">
+                <div className="flex rounded-md overflow-hidden bg-[#F6F9FE] border border-[#CBD5E1] focus-within:border-[#0B3B8C] focus-within:ring-2 focus-within:ring-[#0B3B8C]/20 transition-colors">
                   <input
                     id="reg-phone"
                     type="tel"
@@ -680,13 +724,13 @@ export default function ServicesContent() {
                       resetPhoneOtpState();
                       clearRegError('phone');
                     }}
-                    className="min-w-0 flex-1 px-4 py-3 bg-transparent text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none"
+                    className="min-w-0 flex-1 px-4 py-3 bg-transparent text-black placeholder-[#64748B] text-xs sm:text-sm outline-none"
                   />
                   <button
                     type="button"
                     disabled={phoneOtpSending}
                     onClick={handleGetPhoneOtp}
-                    className="px-3.5 sm:px-4 bg-[#F1F5F9] hover:bg-[#EBF5FF] border-l border-[#CBD5E1] text-xs sm:text-sm font-semibold text-[#1E88E5] hover:text-[#6A286E] disabled:opacity-60 transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
+                    className="px-3.5 sm:px-4 bg-[#F73C5C] text-xs sm:text-sm font-semibold text-white disabled:opacity-60 transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
                   >
                     {phoneOtpSending
                       ? 'Sending...'
@@ -725,15 +769,94 @@ export default function ServicesContent() {
                 )}
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="reg-password" className="block text-xs sm:text-sm font-medium text-black mb-2">
+                    Password <span className="text-[#F73C5C]">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="reg-password"
+                      type={showRegPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="Create password"
+                      aria-label="Password"
+                      value={regPassword}
+                      onChange={(e) => {
+                        setRegPassword(e.target.value);
+                        clearRegError('password');
+                        if (regConfirmPassword && e.target.value === regConfirmPassword) {
+                          clearRegError('confirmPassword');
+                        }
+                      }}
+                      className="w-full px-4 py-3 pr-10 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegPassword((s) => !s)}
+                      aria-label={showRegPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-black cursor-pointer"
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                  </div>
+                  {regErrors.password && (
+                    <p role="alert" className="text-xs text-red-600 mt-1.5">
+                      {regErrors.password}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="reg-confirm-password" className="block text-xs sm:text-sm font-medium text-black mb-2">
+                    Confirm Password <span className="text-[#F73C5C]">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="reg-confirm-password"
+                      type={showRegConfirmPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="Re-enter password"
+                      aria-label="Confirm Password"
+                      value={regConfirmPassword}
+                      onChange={(e) => {
+                        setRegConfirmPassword(e.target.value);
+                        clearRegError('confirmPassword');
+                      }}
+                      className="w-full px-4 py-3 pr-10 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegConfirmPassword((s) => !s)}
+                      aria-label={showRegConfirmPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-black cursor-pointer"
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                  </div>
+                  {regErrors.confirmPassword && (
+                    <p role="alert" className="text-xs text-red-600 mt-1.5">
+                      {regErrors.confirmPassword}
+                    </p>
+                  )}
+                </div>
+              </div>
+
               {role === 'employer' && (
                 <>
                   <div>
-                    <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2.5">
+                    <label className="block text-xs sm:text-sm font-medium text-black mb-2.5">
                       Are you Authorized to Pay ?{' '}
-                      <span className="text-[#F84266]">*</span>
+                      <span className="text-[#F73C5C]">*</span>
                     </label>
                     <div className="flex items-center gap-6">
-                      <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#1E293B] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-black cursor-pointer">
                         <input
                           type="radio"
                           name="authorizedToPay"
@@ -743,12 +866,12 @@ export default function ServicesContent() {
                             setAuthorizedToPay('yes');
                             clearRegError('authorizedToPay');
                           }}
-                          className="w-3.5 h-3.5 accent-[#1E88E5] cursor-pointer"
+                          className="w-3.5 h-3.5 accent-[#0B3B8C] cursor-pointer"
                         />
                         <span>Yes</span>
                       </label>
 
-                      <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#1E293B] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-black cursor-pointer">
                         <input
                           type="radio"
                           name="authorizedToPay"
@@ -760,7 +883,7 @@ export default function ServicesContent() {
                             clearRegError('authorizedToPay');
                             clearRegError('authorizationDetails');
                           }}
-                          className="w-3.5 h-3.5 accent-[#1E88E5] cursor-pointer"
+                          className="w-3.5 h-3.5 accent-[#0B3B8C] cursor-pointer"
                         />
                         <span>No</span>
                       </label>
@@ -782,7 +905,7 @@ export default function ServicesContent() {
                             setAuthorizationDetails(e.target.value);
                             clearRegError('authorizationDetails');
                           }}
-                          className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                          className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                         />
                         {regErrors.authorizationDetails && (
                           <p role="alert" className="text-xs text-red-600 mt-1.5">
@@ -794,8 +917,8 @@ export default function ServicesContent() {
                   </div>
 
                   <div>
-                    <label htmlFor="reg-department" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
-                      Department <span className="text-[#F84266]">*</span>
+                    <label htmlFor="reg-department" className="block text-xs sm:text-sm font-medium text-black mb-2">
+                      Department <span className="text-[#F73C5C]">*</span>
                     </label>
                     <select
                       id="reg-department"
@@ -805,7 +928,7 @@ export default function ServicesContent() {
                         setDepartment(e.target.value);
                         clearRegError('department');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                      className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                     >
                       <option value="">Select Department</option>
                       {DEPARTMENTS.map((dept) => (
@@ -822,8 +945,8 @@ export default function ServicesContent() {
                   </div>
 
                   <div>
-                    <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
-                      Upload Photo <span className="text-[#F84266]">*</span>
+                    <label className="block text-xs sm:text-sm font-medium text-black mb-2">
+                      Upload Photo <span className="text-[#F73C5C]">*</span>
                     </label>
                     <input
                       ref={photoInputRef}
@@ -836,9 +959,9 @@ export default function ServicesContent() {
                     <button
                       type="button"
                       onClick={() => photoInputRef.current?.click()}
-                      className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] hover:bg-[#EBF5FF] border border-[#CBD5E1] hover:border-[#1E88E5] text-[#1E293B] text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                      className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] hover:bg-[#EDF3FC] border border-[#CBD5E1] hover:border-[#0B3B8C] text-black text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
                     >
-                      <svg className="w-4 h-4 text-[#1E88E5] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <svg className="w-4 h-4 text-[#0B3B8C] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
@@ -847,12 +970,12 @@ export default function ServicesContent() {
                     </button>
 
                     {photoFile && photoPreviewUrl && (
-                      <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#EBF5FF] border border-[#1E88E5]/30 flex items-center justify-between gap-3 text-xs text-[#1E293B]">
+                      <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] flex items-center justify-between gap-3 text-xs text-black">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <img
                             src={photoPreviewUrl}
                             alt="Uploaded preview"
-                            className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-[#1E88E5]/30"
+                            className="w-8 h-8 rounded-full object-cover flex-shrink-0 border border-[#C8DAF5]"
                           />
                           <span className="truncate font-medium">{photoFile.name}</span>
                         </div>
@@ -860,7 +983,7 @@ export default function ServicesContent() {
                           type="button"
                           onClick={handleRemovePhoto}
                           aria-label="Remove uploaded photo"
-                          className="text-[#64748B] hover:text-[#F84266] flex-shrink-0 cursor-pointer font-medium"
+                          className="text-[#64748B] hover:text-[#F73C5C] flex-shrink-0 cursor-pointer font-medium"
                         >
                           × Remove
                         </button>
@@ -878,8 +1001,8 @@ export default function ServicesContent() {
 
               {role === 'employee' && (
                 <div>
-                  <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
-                    Upload Resume <span className="text-[#F84266]">*</span>
+                  <label className="block text-xs sm:text-sm font-medium text-black mb-2">
+                    Upload Resume <span className="text-[#F73C5C]">*</span>
                   </label>
                   <input
                     ref={fileInputRef}
@@ -892,9 +1015,9 @@ export default function ServicesContent() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] hover:bg-[#EBF5FF] border border-[#CBD5E1] hover:border-[#1E88E5] text-[#1E293B] text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] hover:bg-[#EDF3FC] border border-[#CBD5E1] hover:border-[#0B3B8C] text-black text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
                   >
-                    <svg className="w-4 h-4 text-[#1E88E5] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <svg className="w-4 h-4 text-[#0B3B8C] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                       <polyline points="17 8 12 3 7 8" />
                       <line x1="12" y1="3" x2="12" y2="15" />
@@ -903,9 +1026,9 @@ export default function ServicesContent() {
                   </button>
 
                   {resumeFile && (
-                    <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#EBF5FF] border border-[#1E88E5]/30 flex items-center justify-between gap-3 text-xs text-[#1E293B]">
+                    <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] flex items-center justify-between gap-3 text-xs text-black">
                       <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <svg className="w-4 h-4 text-[#1E88E5] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <svg className="w-4 h-4 text-[#0B3B8C] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <circle cx="12" cy="12" r="9" />
                           <path d="m9 12 2 2 4-4" />
                         </svg>
@@ -915,7 +1038,7 @@ export default function ServicesContent() {
                         type="button"
                         onClick={handleRemoveResume}
                         aria-label="Remove uploaded resume"
-                        className="text-[#64748B] hover:text-[#F84266] flex-shrink-0 cursor-pointer font-medium"
+                        className="text-[#64748B] hover:text-[#F73C5C] flex-shrink-0 cursor-pointer font-medium"
                       >
                         × Remove
                       </button>
@@ -933,66 +1056,30 @@ export default function ServicesContent() {
               <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
                 <button
                   type="submit"
-                  className="px-8 py-2.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
+                  className="px-8 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
                 >
                   Submit
                 </button>
                 <button
                   type="button"
                   onClick={handleRegisterReset}
-                  className="px-8 py-2.5 rounded-md bg-[#F1F5F9] hover:bg-slate-200 border border-[#CBD5E1] text-[#1E293B] font-semibold text-sm transition-colors cursor-pointer"
+                  className="px-8 py-2.5 rounded-md bg-[#F1F5F9] hover:bg-slate-200 border border-[#CBD5E1] text-black font-semibold text-sm transition-colors cursor-pointer"
                 >
                   Reset
                 </button>
               </div>
+
+              <p className="pt-2 text-center text-xs sm:text-sm text-[#64748B]">
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => handleSwitchRoleLogin(role)}
+                  className="text-[#0B3B8C] hover:text-[#1565C0] font-semibold cursor-pointer transition-colors"
+                >
+                  Login
+                </button>
+              </p>
             </form>
-          </div>
-        )}
-
-        {step === 'success' && (
-          <div className="w-full max-w-[820px] rounded-2xl bg-white border border-[#E2E8F0] py-14 px-6 sm:px-8 shadow-lg text-[#1E293B] flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-[#EBF5FF] flex items-center justify-center mb-5">
-              <svg className="w-9 h-9 text-[#1E88E5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </div>
-
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#6A286E] mb-3">
-              Registration Successful!
-            </h1>
-            <p className="text-xs sm:text-sm text-[#64748B] max-w-md leading-relaxed mb-7">
-              {role === 'employer'
-                ? 'Your employer account has been created successfully. You can now access all employer features.'
-                : 'Your employee account has been created successfully. You can now proceed to schedule your assessment.'}
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  setStep(role === 'employer' ? 'employerDashboard' : 'schedule')
-                }
-                className="px-7 py-3 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
-              >
-                {role === 'employer'
-                  ? 'Continue to Profile'
-                  : 'Continue to Assessment'}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  handleSwitchRoleLogin(
-                    role === 'employer' ? 'employee' : 'employer'
-                  )
-                }
-                className="px-5 py-3 rounded-md bg-[#F1F5F9] hover:bg-slate-200 border border-[#CBD5E1] text-[#1E293B] font-medium text-sm transition-colors cursor-pointer"
-              >
-                {role === 'employer'
-                  ? 'Switch to Employee Login'
-                  : 'Switch to Employer Login'}
-              </button>
-            </div>
           </div>
         )}
 
@@ -1015,33 +1102,36 @@ export default function ServicesContent() {
             <div className="flex items-center justify-between gap-3 mb-3">
               <button
                 type="button"
-                onClick={() => setStep('register')}
-                aria-label="Go back to registration"
-                className="text-[#1E293B] hover:text-[#6A286E] text-xl font-semibold inline-flex items-center cursor-pointer transition-colors"
+                onClick={() => {
+                  setStep(cameFromRegistration ? 'register' : 'login');
+                  scrollToTop();
+                }}
+                aria-label={cameFromRegistration ? 'Go back to registration' : 'Go back to login'}
+                className="text-black hover:text-[#0B3B8C] text-xl font-semibold inline-flex items-center cursor-pointer transition-colors"
               >
                 &#10094;
               </button>
               <button
                 type="button"
                 onClick={() => handleSwitchRoleLogin('employer')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#1E88E5] border border-slate-300 hover:border-[#1E88E5] text-xs font-medium text-[#1E293B] hover:text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#0B3B8C] border border-slate-300 hover:border-[#0B3B8C] text-xs font-medium text-black hover:text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
               >
                 Switch to Employer Login
               </button>
             </div>
 
-            <div className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-10 shadow-lg text-[#1E293B]">
-              <h1 className="text-2xl sm:text-[28px] font-bold text-center text-[#6A286E] mb-1.5">
+            <div className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-10 shadow-lg text-black">
+              <h1 className="text-2xl sm:text-[28px] font-bold text-center text-black mb-1.5">
                 Schedule Assessment
               </h1>
               <p className="text-xs sm:text-[13px] text-[#64748B] text-center mb-5">
                 Register for your preferred skill assessment slot
               </p>
 
-              <p className="text-xs sm:text-sm text-[#1E293B] text-center max-w-2xl mx-auto leading-relaxed mb-6">
-                Great!! multiple employers have authorised you to take a skill
-                assessment with SkillKwizz . Choose one. You can revisit this
-                page to schedule for others
+              <p className="text-xs sm:text-sm text-black text-center max-w-2xl mx-auto leading-relaxed mb-6">
+                Great! Multiple employers have authorized you to take a skill
+                assessment with SkillKwiz. Choose one below—you can revisit this
+                page anytime to schedule for others.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5" role="group" aria-label="Authorized employers">
@@ -1055,13 +1145,13 @@ export default function ServicesContent() {
                       onClick={() => setSelectedEmployer(company)}
                       className={`py-3.5 px-4 rounded-md flex items-center justify-center gap-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer border ${
                         isSelected
-                          ? 'bg-[#EBF5FF] border-[#1E88E5] text-[#1565C0] font-semibold'
-                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#1E293B] hover:border-[#4FC3F7]'
+                          ? 'bg-[#EDF3FC] border-[#0B3B8C] text-[#0B3B8C] font-semibold'
+                          : 'bg-[#F6F9FE] border-[#E2E8F0] text-black hover:border-[#0B3B8C]'
                       }`}
                     >
                       <span
                         className={`w-2.5 h-2.5 rounded-full ${
-                          isSelected ? 'bg-[#1E88E5]' : 'bg-slate-300'
+                          isSelected ? 'bg-[#0B3B8C]' : 'bg-slate-300'
                         }`}
                       />
                       <span>{company}</span>
@@ -1070,8 +1160,8 @@ export default function ServicesContent() {
                 })}
               </div>
 
-              <div className="w-full px-4 py-3.5 rounded-md bg-[#EBF5FF] border border-[#1E88E5]/25 border-l-4 border-l-[#1E88E5] flex items-center gap-3 text-xs sm:text-[13px] text-[#1565C0] mb-6">
-                <svg className="w-4 h-4 flex-shrink-0 text-[#1E88E5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <div className="w-full px-4 py-3.5 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] border-l-4 border-l-[#0B3B8C] flex items-center gap-3 text-xs sm:text-[13px] text-black mb-6">
+                <svg className="w-4 h-4 flex-shrink-0 text-[#0B3B8C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="16" x2="12" y2="12" />
                   <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -1081,8 +1171,8 @@ export default function ServicesContent() {
 
               <form onSubmit={handleScheduleSubmit} noValidate className="space-y-4">
                 <div>
-                  <label htmlFor="schedule-country" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-1.5">
-                    Select Country <span className="text-[#F84266]">*</span>
+                  <label htmlFor="schedule-country" className="block text-xs sm:text-sm font-medium text-black mb-1.5">
+                    Select Country <span className="text-[#F73C5C]">*</span>
                   </label>
                   <select
                     id="schedule-country"
@@ -1092,7 +1182,7 @@ export default function ServicesContent() {
                       setCountry(e.target.value);
                       clearScheduleError('country');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                   >
                     <option value="">Select Country</option>
                     {COUNTRIES.map((c) => (
@@ -1109,8 +1199,8 @@ export default function ServicesContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="schedule-zip" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-1.5">
-                    Select Zip Code <span className="text-[#F84266]">*</span>
+                  <label htmlFor="schedule-zip" className="block text-xs sm:text-sm font-medium text-black mb-1.5">
+                    Select Zip Code <span className="text-[#F73C5C]">*</span>
                   </label>
                   <select
                     id="schedule-zip"
@@ -1120,7 +1210,7 @@ export default function ServicesContent() {
                       setZipCode(e.target.value);
                       clearScheduleError('zipCode');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                   >
                     <option value="">Enter your area&apos;s Zip code</option>
                     {ZIP_CODES.map((z) => (
@@ -1137,8 +1227,8 @@ export default function ServicesContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="schedule-centre" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-1.5">
-                    Select Testing Centre <span className="text-[#F84266]">*</span>
+                  <label htmlFor="schedule-centre" className="block text-xs sm:text-sm font-medium text-black mb-1.5">
+                    Select Testing Centre <span className="text-[#F73C5C]">*</span>
                   </label>
                   <select
                     id="schedule-centre"
@@ -1148,7 +1238,7 @@ export default function ServicesContent() {
                       setCentre(e.target.value);
                       clearScheduleError('centre');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors"
+                    className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
                   >
                     <option value="">Enter your Centre</option>
                     {TESTING_CENTRES.map((tc) => (
@@ -1166,8 +1256,8 @@ export default function ServicesContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="schedule-date" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-1.5">
-                      Select a Date <span className="text-[#F84266]">*</span>
+                    <label htmlFor="schedule-date" className="block text-xs sm:text-sm font-medium text-black mb-1.5">
+                      Select a Date <span className="text-[#F73C5C]">*</span>
                     </label>
                     <input
                       id="schedule-date"
@@ -1178,7 +1268,7 @@ export default function ServicesContent() {
                         setDate(e.target.value);
                         clearScheduleError('date');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors [color-scheme:light]"
+                      className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors [color-scheme:light]"
                     />
                     {scheduleErrors.date && (
                       <p role="alert" className="text-xs text-red-600 mt-1">
@@ -1188,8 +1278,8 @@ export default function ServicesContent() {
                   </div>
 
                   <div>
-                    <label htmlFor="schedule-time" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-1.5">
-                      Select Time <span className="text-[#F84266]">*</span>
+                    <label htmlFor="schedule-time" className="block text-xs sm:text-sm font-medium text-black mb-1.5">
+                      Select Time <span className="text-[#F73C5C]">*</span>
                     </label>
                     <input
                       id="schedule-time"
@@ -1200,7 +1290,7 @@ export default function ServicesContent() {
                         setTime(e.target.value);
                         clearScheduleError('time');
                       }}
-                      className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20 transition-colors [color-scheme:light]"
+                      className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors [color-scheme:light]"
                     />
                     {scheduleErrors.time && (
                       <p role="alert" className="text-xs text-red-600 mt-1">
@@ -1213,7 +1303,7 @@ export default function ServicesContent() {
                 <div className="flex justify-center pt-4">
                   <button
                     type="submit"
-                    className="px-12 py-2.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
+                    className="px-12 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
                   >
                     Submit
                   </button>
@@ -1224,38 +1314,41 @@ export default function ServicesContent() {
         )}
       </main>
 
-      {showThankYouModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="thank-you-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
-        >
-          <div className="w-full max-w-[380px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2E8F0] px-6 py-8 sm:px-8 sm:py-9 text-center shadow-2xl">
-            <div className="w-14 h-14 rounded-full bg-[#EBF5FF] mx-auto flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-[#1E88E5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </div>
+      <SuccessModal
+        isOpen={showRegistrationSuccess}
+        titleId="registration-success-modal-title"
+        title="Registration Successful!"
+        message={
+          role === 'employer'
+            ? 'Your employer account has been created successfully. You can now access all employer features.'
+            : 'Your employee account has been created successfully. You can now proceed to schedule your assessment.'
+        }
+        primaryLabel={
+          role === 'employer'
+            ? 'Continue to Profile'
+            : 'Continue to Assessment'
+        }
+        onPrimary={handleContinueFromRegistrationSuccess}
+        secondaryLabel={
+          role === 'employer'
+            ? 'Switch to Employee Login'
+            : 'Switch to Employer Login'
+        }
+        onSecondary={() =>
+          handleSwitchRoleLogin(role === 'employer' ? 'employee' : 'employer')
+        }
+        onClose={handleContinueFromRegistrationSuccess}
+      />
 
-            <h2 id="thank-you-modal-title" className="text-2xl font-bold text-[#6A286E] mb-2">
-              Thank You!
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-6">
-              Your assessment has been scheduled successfully.
-            </p>
-
-            <button
-              type="button"
-              onClick={handleCloseModal}
-              className="px-8 py-2.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
+      <SuccessModal
+        isOpen={showThankYouModal}
+        titleId="thank-you-modal-title"
+        title="Thank You!"
+        message="Your assessment has been scheduled successfully."
+        primaryLabel="Close"
+        onPrimary={handleCloseModal}
+        onClose={handleCloseModal}
+      />
     </>
   );
 }

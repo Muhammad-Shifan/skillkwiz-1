@@ -60,7 +60,7 @@ export default function WhyChooseSection() {
       <div className="relative z-10 max-w-6xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
-            Why Choose Skill<span className="text-[#f04766]">Kwiz</span> ?
+            Why Choose Skill<span className="text-[#F73C5C]">Kwiz</span> ?
           </h2>
           <p className="text-white/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
             Discover our unique value propositions designed to enhance your recruitment strategy.
@@ -81,7 +81,7 @@ export default function WhyChooseSection() {
                     : 'border-transparent translate-y-0 scale-100 shadow-lg'
                 }`}
               >
-                <div className="w-20 h-20 rounded-full bg-[#e0ecff] flex items-center justify-center mb-6 overflow-hidden">
+                <div className="w-20 h-20 rounded-full bg-[#EDF3FC] border border-[#C8DAF5] flex items-center justify-center mb-6 overflow-hidden">
                   <img
                     src={item.gif}
                     alt={item.title}
@@ -89,7 +89,7 @@ export default function WhyChooseSection() {
                   />
                 </div>
 
-                <h3 className="text-xl font-bold text-[#143a68] mb-3">
+                <h3 className="text-xl font-bold text-black mb-3">
                   {item.title}
                 </h3>
 
@@ -110,7 +110,7 @@ export default function WhyChooseSection() {
           </p>
           <Link
             href="/services"
-            className="inline-block bg-[#f5cc42] hover:bg-[#e5bc32] text-gray-900 font-semibold text-sm px-8 py-3 rounded-md shadow-md transition-colors"
+            className="inline-block bg-[#F73C5C] text-white font-semibold text-sm px-8 py-3 rounded-md shadow-md transition-transform duration-200 ease-out hover:scale-[1.03]"
           >
             Get Started
           </Link>

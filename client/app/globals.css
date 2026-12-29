@@ -3,28 +3,29 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --sk-primary-blue: #1E88E5;
-  --sk-sky-blue: #4FC3F7;
-  --sk-dark-blue: #1565C0;
-  --sk-violet: #6A286E;
-  --sk-coral: #F84266;
-  --sk-bg-start: #F8FAFC;
-  --sk-bg-end: #EBF5FF;
+  --sk-blue: #0B3B8C;
+  --sk-navy: #061B44;
+  --sk-cobalt: #1565C0;
+  --sk-ice: #EDF3FC;
+  --sk-page-tint: #F6F9FE;
+  --sk-cool-border: #C8DAF5;
+  --sk-pink: #F73C5C;
+  --sk-nav-violet: #69226F;
   --sk-surface: #FFFFFF;
   --sk-border: #E2E8F0;
   --sk-input-border: #CBD5E1;
   --sk-text: #1E293B;
-  --sk-muted: #64748B;
+  --sk-muted: #475569;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-sk-blue: var(--sk-primary-blue);
-  --color-sk-sky: var(--sk-sky-blue);
-  --color-sk-dark-blue: var(--sk-dark-blue);
-  --color-sk-violet: var(--sk-violet);
-  --color-sk-coral: var(--sk-coral);
+  --color-sk-blue: var(--sk-blue);
+  --color-sk-navy: var(--sk-navy);
+  --color-sk-cobalt: var(--sk-cobalt);
+  --color-sk-ice: var(--sk-ice);
+  --color-sk-pink: var(--sk-pink);
   --color-sk-text: var(--sk-text);
   --color-sk-muted: var(--sk-muted);
   --font-sans: var(--font-geist-sans);
@@ -79,16 +80,61 @@ body {
 }
 
 @media print {
-  header,
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body > div,
+  main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body > header,
   footer,
   .no-print {
     display: none !important;
   }
 
-  body,
-  main {
-    background: #ffffff !important;
-    color: #111827 !important;
-    padding-top: 0 !important;
+  article,
+  article > *:last-child,
+  article > *:last-child > *:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  li,
+  blockquote,
+  img {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

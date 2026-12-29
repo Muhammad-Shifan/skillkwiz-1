@@ -1,41 +1,29 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 
 const slides = [
   {
-    img: '/banner1.webp',
-    badge: 'Verified Competencies, Trusted Results',
+    img: '/banner4.webp',
     title: 'Skill Assessment',
-    desc: 'Evaluate your knowledge with our comprehensive skill tests in secure, authenticated environments.',
-    btnText: 'Get Started',
-    btnLink: '/services',
+    imgClass: 'object-cover object-center',
   },
   {
     img: '/banner2.webp',
-    badge: 'Precision Built by Industry Experts',
     title: 'Quiz Excellence',
-    desc: 'Interactive assessments designed by domain experts to measure real-world technical and professional readiness.',
-    btnText: 'Explore Services',
-    btnLink: '/services',
+    imgClass: 'object-cover object-bottom',
   },
   {
-    img: '/banner3.webp',
-    badge: 'Assessments in Secure Centers',
+    img: '/banner3-mobile.webp',
+    desktopImg: '/banner3.webp',
     title: 'Learning Journey',
-    desc: 'Continuous improvement through authenticated evaluations and detailed, actionable feedback.',
-    btnText: 'Learn More',
-    btnLink: '/about',
+    imgClass: 'object-cover object-[center_22%]',
   },
   {
-    img: '/banner4.webp',
-    badge: 'Connect Verified Skills with Top Talent',
+    img: '/banner1.webp',
     title: 'Hiring Simplified',
-    desc: 'Eliminate lengthy technical interviews with instant access to verified skill assessment reports.',
-    btnText: 'Get Started',
-    btnLink: '/services',
+    imgClass: 'object-contain object-center py-2 sm:py-3',
   },
 ];
 
@@ -47,6 +35,14 @@ export default function HeroBanner() {
   const [isSnapping, setIsSnapping] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
+  const [interactionTick, setInteractionTick] = useState(0);
+
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const trackIndexRef = useRef(1);
+  const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const safetySnapRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchDeltaRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const realIndex =
     trackIndex === 0
@@ -55,12 +51,41 @@ export default function HeroBanner() {
       ? 0
       : trackIndex - 1;
 
+  const clearPendingTimers = () => {
+    if (autoTimerRef.current) {
+      clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+    if (safetySnapRef.current) {
+      clearTimeout(safetySnapRef.current);
+      safetySnapRef.current = null;
+    }
+  };
+
+  // Synchronously snap the track DOM node to a real index without transition
+  const syncSnapTrackDom = (targetRealTrackIndex: number) => {
+    const el = trackRef.current;
+    if (el) {
+      el.style.transition = 'none';
+      el.style.transform = `translate3d(-${targetRealTrackIndex * 100}%, 0, 0)`;
+      void el.offsetWidth;
+      el.style.transition = '';
+      el.style.transform = '';
+    }
+    trackIndexRef.current = targetRealTrackIndex;
+  };
+
   // Pre-decode all unique slide images on mount
   useEffect(() => {
     slides.forEach((slide) => {
       const preloader = new window.Image();
       preloader.src = slide.img;
       preloader.decode().catch(() => {});
+      if (slide.desktopImg) {
+        const desktopPreloader = new window.Image();
+        desktopPreloader.src = slide.desktopImg;
+        desktopPreloader.decode().catch(() => {});
+      }
     });
   }, []);
 
@@ -74,7 +99,7 @@ export default function HeroBanner() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
-  // Re-enable CSS transition on the frame after an instant clone-to-real snap
+  // Re-enable CSS transition on the frame after a passive clone-to-real snap
   useEffect(() => {
     if (!isSnapping) return;
     let raf2 = 0;
@@ -89,63 +114,156 @@ export default function HeroBanner() {
     };
   }, [isSnapping]);
 
-  const handleNext = () => {
+  const moveNext = (isManual: boolean) => {
+    clearPendingTimers();
+    if (isManual) {
+      setInteractionTick((t) => t + 1);
+    }
+
+    if (trackIndexRef.current >= slides.length + 1) {
+      syncSnapTrackDom(1);
+    }
+
+    const next = trackIndexRef.current + 1;
+    trackIndexRef.current = next;
     setIsSnapping(false);
-    setTrackIndex((prev) => {
-      if (prev >= slides.length + 1) return 1;
-      return prev + 1;
-    });
+    setTrackIndex(next);
   };
 
-  const handlePrev = () => {
+  const movePrev = () => {
+    clearPendingTimers();
+    setInteractionTick((t) => t + 1);
+
+    if (trackIndexRef.current <= 0) {
+      syncSnapTrackDom(slides.length);
+    }
+
+    const prev = trackIndexRef.current - 1;
+    trackIndexRef.current = prev;
     setIsSnapping(false);
-    setTrackIndex((prev) => {
-      if (prev <= 0) return slides.length;
-      return prev - 1;
-    });
+    setTrackIndex(prev);
   };
 
   const handleDotClick = (dotIndex: number) => {
+    clearPendingTimers();
+    setInteractionTick((t) => t + 1);
+
+    if (trackIndexRef.current === 0) {
+      syncSnapTrackDom(slides.length);
+    } else if (trackIndexRef.current === slides.length + 1) {
+      syncSnapTrackDom(1);
+    }
+
+    const target = dotIndex + 1;
+    trackIndexRef.current = target;
     setIsSnapping(false);
-    setTrackIndex(dotIndex + 1);
+    setTrackIndex(target);
   };
 
-  const handleTrackTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return;
-    if (trackIndex === 0) {
+  const normalizeIfClone = () => {
+    if (trackIndexRef.current === 0) {
+      trackIndexRef.current = slides.length;
       setIsSnapping(true);
       setTrackIndex(slides.length);
-    } else if (trackIndex === slides.length + 1) {
+    } else if (trackIndexRef.current === slides.length + 1) {
+      trackIndexRef.current = 1;
       setIsSnapping(true);
       setTrackIndex(1);
     }
   };
 
-  // Auto-play timer (5000ms), resets on any manual click or pause state change
+  const handleTrackTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (safetySnapRef.current) {
+      clearTimeout(safetySnapRef.current);
+      safetySnapRef.current = null;
+    }
+    normalizeIfClone();
+  };
+
+  // Fallback normalization if resting on a clone when reduced-motion skips transitionend
+  useEffect(() => {
+    if (trackIndex !== 0 && trackIndex !== slides.length + 1) return;
+    safetySnapRef.current = setTimeout(() => {
+      normalizeIfClone();
+    }, 380);
+    return () => {
+      if (safetySnapRef.current) {
+        clearTimeout(safetySnapRef.current);
+        safetySnapRef.current = null;
+      }
+    };
+  }, [trackIndex]);
+
+  // Auto-play timer (4500ms), resets immediately on any manual interaction or pause state
   useEffect(() => {
     if (isPaused || isTabHidden) return;
 
-    const timer = setTimeout(() => {
-      setIsSnapping(false);
-      setTrackIndex((prev) => (prev >= slides.length + 1 ? 1 : prev + 1));
-    }, 5000);
+    autoTimerRef.current = setTimeout(() => {
+      moveNext(false);
+    }, 4500);
 
-    return () => clearTimeout(timer);
-  }, [trackIndex, isPaused, isTabHidden]);
+    return () => {
+      if (autoTimerRef.current) {
+        clearTimeout(autoTimerRef.current);
+        autoTimerRef.current = null;
+      }
+    };
+  }, [trackIndex, isPaused, isTabHidden, interactionTick]);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    setIsPaused(true);
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    touchDeltaRef.current = { x: 0, y: 0 };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    if (!touchStartRef.current) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchDeltaRef.current = {
+      x: touch.clientX - touchStartRef.current.x,
+      y: touch.clientY - touchStartRef.current.y,
+    };
+  };
+
+  const handleTouchEnd = () => {
+    setIsPaused(false);
+    if (!touchStartRef.current) return;
+    const { x, y } = touchDeltaRef.current;
+    touchStartRef.current = null;
+    touchDeltaRef.current = { x: 0, y: 0 };
+
+    if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) {
+      if (x < 0) {
+        moveNext(true);
+      } else {
+        movePrev();
+      }
+    }
+  };
 
   return (
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full h-[500px] md:h-[560px] overflow-hidden bg-[#1565C0]"
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      className="relative w-full h-[500px] md:h-[560px] overflow-hidden bg-white box-border border-t border-b border-slate-200 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.10)] touch-pan-y"
     >
       {/* Horizontal GPU-Composited Sliding Track */}
       <div
+        ref={trackRef}
         onTransitionEnd={handleTrackTransitionEnd}
         className={`flex w-full h-full will-change-transform transform-gpu [backface-visibility:hidden] ${
           isSnapping
             ? 'transition-none duration-0'
-            : 'transition-transform duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:duration-0'
+            : 'transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:duration-0'
         }`}
         style={{ transform: `translate3d(-${trackIndex * 100}%, 0, 0)` }}
       >
@@ -155,58 +273,56 @@ export default function HeroBanner() {
             <div
               key={`${slide.img}-${i}`}
               aria-hidden={!isRealActive}
-              className="relative w-full h-full shrink-0"
+              className="relative w-full h-full shrink-0 overflow-hidden bg-white [backface-visibility:hidden]"
             >
-              {/* Background Image */}
-              <Image
-                src={slide.img}
-                alt={slide.title}
-                fill
-                priority={i === 1}
-                loading="eager"
-                decoding="async"
-                sizes="100vw"
-                quality={80}
-                className="object-cover object-center"
-              />
+              {/* Slide Background Image (Zero Overlay) */}
+              {slide.desktopImg ? (
+                <>
+                  <Image
+                    src={slide.img}
+                    alt={slide.title}
+                    fill
+                    priority={i === 1}
+                    loading="eager"
+                    decoding="async"
+                    sizes="100vw"
+                    quality={80}
+                    className={`${slide.imgClass} md:hidden`}
+                  />
+                  <div className="hidden md:block absolute inset-0 bg-white">
+                    <div className="relative w-full h-full md:[mask-image:linear-gradient(to_right,transparent_0%,black_5%,black_95%,transparent_100%)]">
+                      <Image
+                        src={slide.desktopImg}
+                        alt={slide.title}
+                        fill
+                        loading="eager"
+                        decoding="async"
+                        sizes="100vw"
+                        quality={84}
+                        className="object-cover object-center"
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <Image
+                  src={slide.img}
+                  alt={slide.title}
+                  fill
+                  priority={i === 1}
+                  loading="eager"
+                  decoding="async"
+                  sizes="100vw"
+                  quality={80}
+                  className={slide.imgClass}
+                />
+              )}
 
-              {/* Cool Slate-Blue Multiply Tint */}
-              <div className="absolute inset-0 bg-[#1E88E5]/35 mix-blend-multiply pointer-events-none" />
-
-              {/* Directional Left-to-Right Blue Gradient Overlay */}
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(21, 101, 192, 0.82) 0%, rgba(30, 136, 229, 0.56) 55%, rgba(79, 195, 247, 0.25) 100%)',
-                }}
-              />
-
-              {/* Content */}
-              <div className="absolute inset-0 max-w-7xl mx-auto px-16 md:px-20 flex flex-col justify-center items-start">
-                {/* Yellow Badge */}
-                <span className="bg-[#f5cc42] text-gray-900 text-xs md:text-sm font-semibold px-4 py-1 rounded-full mb-4">
-                  {slide.badge}
-                </span>
-
-                {/* Title with White-to-Yellow Gradient Effect at the end */}
-                <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-white via-white to-[#f5cc42] bg-clip-text text-transparent pb-1">
+              {/* Uniform Top-Left Heading Title Only */}
+              <div className="absolute top-5 left-5 sm:top-6 sm:left-8 md:top-7 md:left-10 max-w-[calc(100%-2.5rem)] text-left z-10 pointer-events-none">
+                <h1 className="inline-block bg-gradient-to-r from-[#0B3B8C] via-[#1565C0] to-[#FACC15] bg-clip-text text-transparent font-bold tracking-tight leading-tight text-2xl sm:text-3xl md:text-4xl lg:text-[42px] md:whitespace-nowrap">
                   {slide.title}
                 </h1>
-
-                {/* Description */}
-                <p className="text-white/90 text-base md:text-lg max-w-lg mb-8 leading-relaxed">
-                  {slide.desc}
-                </p>
-
-                {/* Action Button */}
-                <Link
-                  href={slide.btnLink}
-                  tabIndex={isRealActive ? 0 : -1}
-                  className="bg-[#f04766] hover:bg-[#d93654] text-white font-semibold px-8 py-3 rounded-full transition-colors"
-                >
-                  {slide.btnText}
-                </Link>
               </div>
             </div>
           );
@@ -216,9 +332,9 @@ export default function HeroBanner() {
       {/* Left Arrow */}
       <button
         type="button"
-        onClick={handlePrev}
+        onClick={movePrev}
         aria-label="Previous slide"
-        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white text-gray-800 rounded-full flex items-center justify-center shadow-md cursor-pointer transition z-10"
+        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white text-gray-800 border border-gray-200/80 rounded-full flex items-center justify-center shadow-md cursor-pointer transition-transform duration-150 ease-out hover:scale-[1.05] z-10"
       >
         &#10094;
       </button>
@@ -226,9 +342,9 @@ export default function HeroBanner() {
       {/* Right Arrow */}
       <button
         type="button"
-        onClick={handleNext}
+        onClick={() => moveNext(true)}
         aria-label="Next slide"
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white text-gray-800 rounded-full flex items-center justify-center shadow-md cursor-pointer transition z-10"
+        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white text-gray-800 border border-gray-200/80 rounded-full flex items-center justify-center shadow-md cursor-pointer transition-transform duration-150 ease-out hover:scale-[1.05] z-10"
       >
         &#10095;
       </button>
@@ -243,8 +359,8 @@ export default function HeroBanner() {
             aria-label={`Go to slide ${dotIndex + 1}`}
             className={`h-2.5 rounded-full transition-[width,background-color] duration-200 cursor-pointer ${
               realIndex === dotIndex
-                ? 'w-8 bg-[#f04766]'
-                : 'w-2.5 bg-white/70 hover:bg-white'
+                ? 'w-8 bg-[#F73C5C]'
+                : 'w-2.5 bg-slate-300 hover:bg-slate-400'
             }`}
           />
         ))}
