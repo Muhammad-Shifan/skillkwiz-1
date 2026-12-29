@@ -3,11 +3,30 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --sk-primary-blue: #1E88E5;
+  --sk-sky-blue: #4FC3F7;
+  --sk-dark-blue: #1565C0;
+  --sk-violet: #6A286E;
+  --sk-coral: #F84266;
+  --sk-bg-start: #F8FAFC;
+  --sk-bg-end: #EBF5FF;
+  --sk-surface: #FFFFFF;
+  --sk-border: #E2E8F0;
+  --sk-input-border: #CBD5E1;
+  --sk-text: #1E293B;
+  --sk-muted: #64748B;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-sk-blue: var(--sk-primary-blue);
+  --color-sk-sky: var(--sk-sky-blue);
+  --color-sk-dark-blue: var(--sk-dark-blue);
+  --color-sk-violet: var(--sk-violet);
+  --color-sk-coral: var(--sk-coral);
+  --color-sk-text: var(--sk-text);
+  --color-sk-muted: var(--sk-muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

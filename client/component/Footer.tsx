@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function Footer() {
     return (
-        <footer className="bg-[#003b8e] text-white">
+        <footer className="bg-[#1565C0] text-white">
             <div className="max-w-7xl mx-auto px-6 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div>
@@ -64,7 +64,7 @@ export default function Footer() {
                 </div>
             </div>
 
-            <div className="border-t border-blue-700">
+            <div className="border-t border-[#4FC3F7]/30">
                 <div className="max-w-7xl mx-auto px-6 py-4 text-sm text-center">
                     © 2026 SkillKwiz. All rights reserved.
                 </div>

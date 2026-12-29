@@ -95,7 +95,7 @@ export default function TestimonialsSection() {
                                         zIndex: isCenter ? 20 : isSide ? 10 : 0,
                                         pointerEvents: isCenter || isSide ? 'auto' : 'none',
                                     }}
-                                    className={`absolute rounded-md bg-[#00408c] text-white text-center flex flex-col items-center justify-center transition-[transform,opacity] duration-700 will-change-transform ${isCenter
+                                    className={`absolute rounded-md bg-[#1565C0] text-white text-center flex flex-col items-center justify-center transition-[transform,opacity] duration-700 will-change-transform ${isCenter
                                             ? 'w-[86%] sm:w-[460px] md:w-[540px] min-h-[340px] h-auto sm:h-[340px] py-8 px-6 sm:py-10 sm:px-9'
                                             : 'w-[280px] md:w-[300px] h-[270px] py-6 px-5 hidden md:flex'
                                         }`}
@@ -168,7 +168,7 @@ export default function TestimonialsSection() {
                             onClick={() => setActiveIndex(dotIndex)}
                             aria-label={`Go to testimonial ${dotIndex + 1}`}
                             className={`h-2.5 w-2.5 rounded-full transition-all duration-300 cursor-pointer ${activeIndex === dotIndex
-                                    ? 'bg-[#00408c] scale-110'
+                                    ? 'bg-[#1E88E5] scale-110'
                                     : 'bg-gray-300 hover:bg-gray-400'
                                 }`}
                         />

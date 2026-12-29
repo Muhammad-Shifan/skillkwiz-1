@@ -52,11 +52,10 @@ export default function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-base transition-colors ${
-                  isActive
-                    ? 'font-semibold text-[#00408c]'
-                    : 'font-medium text-gray-800 hover:text-[#00408c]'
-                }`}
+                className={`text-base transition-colors duration-200 ${isActive
+                    ? 'font-semibold text-[#1E88E5] hover:text-[#6A286E]'
+                    : 'font-medium text-[#1E293B] hover:text-[#6A286E]'
+                  }`}
               >
                 {link.name}
               </Link>
@@ -93,11 +92,10 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsMenuOpen(false)}
-                className={`w-full text-center py-2 text-base rounded-md transition-colors ${
-                  isActive
-                    ? 'font-semibold text-[#00408c] bg-[#00408c]/5'
-                    : 'font-medium text-gray-800 hover:text-[#00408c] hover:bg-gray-50'
-                }`}
+                className={`w-full text-center py-2 text-base rounded-md transition-colors duration-200 ${isActive
+                    ? 'font-semibold text-[#1E88E5] bg-[#1E88E5]/10 hover:text-[#6A286E]'
+                    : 'font-medium text-[#1E293B] hover:text-[#6A286E] hover:bg-gray-50'
+                  }`}
               >
                 {link.name}
               </Link>

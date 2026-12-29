@@ -137,7 +137,7 @@ export default function HeroBanner() {
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full h-[500px] md:h-[560px] overflow-hidden bg-[#1d3557]"
+      className="relative w-full h-[500px] md:h-[560px] overflow-hidden bg-[#1565C0]"
     >
       {/* Horizontal GPU-Composited Sliding Track */}
       <div
@@ -171,14 +171,14 @@ export default function HeroBanner() {
               />
 
               {/* Cool Slate-Blue Multiply Tint */}
-              <div className="absolute inset-0 bg-[#3a5a82]/50 mix-blend-multiply pointer-events-none" />
+              <div className="absolute inset-0 bg-[#1E88E5]/35 mix-blend-multiply pointer-events-none" />
 
-              {/* Directional Left-to-Right Blue/Slate Gradient Overlay */}
+              {/* Directional Left-to-Right Blue Gradient Overlay */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(90deg, rgba(29, 53, 87, 0.80) 0%, rgba(69, 102, 138, 0.56) 55%, rgba(90, 122, 156, 0.28) 100%)',
+                    'linear-gradient(90deg, rgba(21, 101, 192, 0.82) 0%, rgba(30, 136, 229, 0.56) 55%, rgba(79, 195, 247, 0.25) 100%)',
                 }}
               />
 

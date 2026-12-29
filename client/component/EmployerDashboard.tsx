@@ -307,13 +307,13 @@ export default function EmployerDashboard({
     <div className="w-full max-w-[880px]">
       {onSwitchToEmployeeLogin && (
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
-          <span className="text-xs sm:text-sm font-medium text-white/80">
+          <span className="text-xs sm:text-sm font-medium text-[#1E293B]">
             Signed in as Employer
           </span>
           <button
             type="button"
             onClick={onSwitchToEmployeeLogin}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-[#1E88E5] border border-slate-300 hover:border-[#1E88E5] text-xs font-medium text-[#1E293B] hover:text-white transition-colors cursor-pointer whitespace-nowrap shadow-sm"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -335,17 +335,17 @@ export default function EmployerDashboard({
       <div
         role="tablist"
         aria-label="Employer dashboard sections"
-        className="w-full rounded-md bg-[#b8c0ce] grid grid-cols-3 mb-4 overflow-hidden shadow"
+        className="w-full rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] p-1 grid grid-cols-3 mb-4 shadow-sm"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'profile'}
           onClick={() => setActiveTab('profile')}
-          className={`py-3 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-md ${
+          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${
             activeTab === 'profile'
-              ? 'bg-[#2b528c] text-white shadow'
-              : 'text-white hover:bg-white/10'
+              ? 'bg-[#1E88E5] text-white shadow-sm'
+              : 'text-[#475569] hover:text-[#6A286E] hover:bg-white/70'
           }`}
         >
           Profile
@@ -355,10 +355,10 @@ export default function EmployerDashboard({
           role="tab"
           aria-selected={activeTab === 'assessment'}
           onClick={() => setActiveTab('assessment')}
-          className={`py-3 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-md ${
+          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${
             activeTab === 'assessment'
-              ? 'bg-[#2b528c] text-white shadow'
-              : 'text-white hover:bg-white/10'
+              ? 'bg-[#1E88E5] text-white shadow-sm'
+              : 'text-[#475569] hover:text-[#6A286E] hover:bg-white/70'
           }`}
         >
           Assessment Request
@@ -368,10 +368,10 @@ export default function EmployerDashboard({
           role="tab"
           aria-selected={activeTab === 'candidates'}
           onClick={() => setActiveTab('candidates')}
-          className={`py-3 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-md ${
+          className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-lg ${
             activeTab === 'candidates'
-              ? 'bg-[#2b528c] text-white shadow'
-              : 'text-white hover:bg-white/10'
+              ? 'bg-[#1E88E5] text-white shadow-sm'
+              : 'text-[#475569] hover:text-[#6A286E] hover:bg-white/70'
           }`}
         >
           Candidate List
@@ -382,9 +382,9 @@ export default function EmployerDashboard({
         <div
           role="tabpanel"
           aria-label="Employer Profile"
-          className="w-full rounded-lg bg-gradient-to-br from-[#374672] via-[#536084] to-[#878ea4] p-5 sm:p-8 shadow-2xl text-white"
+          className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-8 shadow-lg text-[#1E293B]"
         >
-          <div className="relative w-full rounded-lg bg-white/10 border border-white/10 p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
+          <div className="relative w-full rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
             <button
               type="button"
               onClick={() => {
@@ -392,7 +392,7 @@ export default function EmployerDashboard({
                 setIsEditingProfile((prev) => !prev);
               }}
               aria-label="Edit Profile"
-              className="absolute top-5 right-5 text-white/90 hover:text-white cursor-pointer transition-colors"
+              className="absolute top-5 right-5 text-[#1E88E5] hover:text-[#6A286E] cursor-pointer transition-colors"
             >
               <svg
                 className="w-5 h-5"
@@ -409,7 +409,7 @@ export default function EmployerDashboard({
               </svg>
             </button>
 
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-b from-gray-300 to-gray-400 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-inner">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#EBF5FF] border-2 border-[#4FC3F7]/40 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-inner">
               {profile.photoUrl ? (
                 <img
                   src={profile.photoUrl}
@@ -417,7 +417,7 @@ export default function EmployerDashboard({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-white/70 text-xs font-medium">
+                <span className="text-[#1E88E5] text-xs font-semibold">
                   Profile
                 </span>
               )}
@@ -425,15 +425,15 @@ export default function EmployerDashboard({
 
             {!isEditingProfile ? (
               <div className="flex-1 text-center sm:text-left pt-1 min-w-0">
-                <h2 className="text-2xl sm:text-[32px] font-bold text-white leading-tight break-words">
+                <h2 className="text-2xl sm:text-[32px] font-bold text-[#6A286E] leading-tight break-words">
                   {profile.name}
                 </h2>
-                <p className="text-base sm:text-lg text-white/95 font-medium mt-1">
+                <p className="text-base sm:text-lg text-[#1E88E5] font-semibold mt-1">
                   {profile.company}
                 </p>
-                <div className="mt-5 space-y-2 text-xs sm:text-sm text-white/95">
-                  <p>Department : {profile.department}</p>
-                  <p>Contact No : {profile.contactNo}</p>
+                <div className="mt-5 space-y-2 text-xs sm:text-sm text-[#64748B]">
+                  <p>Department : <span className="text-[#1E293B] font-medium">{profile.department}</span></p>
+                  <p>Contact No : <span className="text-[#1E293B] font-medium">{profile.contactNo}</span></p>
                 </div>
               </div>
             ) : (
@@ -452,7 +452,7 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Full Name"
-                  className="w-full px-3.5 py-2 rounded-md bg-[#353535] text-white text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 <input
                   type="text"
@@ -465,7 +465,7 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Company"
-                  className="w-full px-3.5 py-2 rounded-md bg-[#353535] text-white text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 <input
                   type="text"
@@ -478,7 +478,7 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Department"
-                  className="w-full px-3.5 py-2 rounded-md bg-[#353535] text-white text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 <input
                   type="tel"
@@ -491,19 +491,19 @@ export default function EmployerDashboard({
                     }))
                   }
                   placeholder="Contact No"
-                  className="w-full px-3.5 py-2 rounded-md bg-[#353535] text-white text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 <div className="flex items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-md bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                    className="px-5 py-2 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
                   >
                     Save
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsEditingProfile(false)}
-                    className="px-5 py-2 rounded-md bg-[#353535] text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                    className="px-5 py-2 rounded-md bg-[#F1F5F9] hover:bg-slate-200 border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm font-semibold cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -518,9 +518,9 @@ export default function EmployerDashboard({
         <div
           role="tabpanel"
           aria-label="Assessment Request"
-          className="w-full rounded-lg bg-gradient-to-br from-[#374672] via-[#536084] to-[#878ea4] p-5 sm:p-10 shadow-2xl text-white"
+          className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-5 sm:p-10 shadow-lg text-[#1E293B]"
         >
-          <h1 className="text-2xl sm:text-[30px] font-bold text-center leading-tight mb-7">
+          <h1 className="text-2xl sm:text-[30px] font-bold text-center text-[#6A286E] leading-tight mb-7">
             Employer Skill
             <br />
             Assessment Request
@@ -528,8 +528,8 @@ export default function EmployerDashboard({
 
           <form onSubmit={handleAssessmentSubmit} noValidate className="space-y-5">
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                Candidate Name <span className="text-red-400">*</span>
+              <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                Candidate Name <span className="text-[#F84266]">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
@@ -542,10 +542,10 @@ export default function EmployerDashboard({
                       setCandFirstName(e.target.value);
                       clearAssessmentError('candFirstName');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                   />
                   {assessmentErrors.candFirstName && (
-                    <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                    <p role="alert" className="text-xs text-red-600 mt-1">
                       {assessmentErrors.candFirstName}
                     </p>
                   )}
@@ -560,10 +560,10 @@ export default function EmployerDashboard({
                       setCandLastName(e.target.value);
                       clearAssessmentError('candLastName');
                     }}
-                    className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                    className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                   />
                   {assessmentErrors.candLastName && (
-                    <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                    <p role="alert" className="text-xs text-red-600 mt-1">
                       {assessmentErrors.candLastName}
                     </p>
                   )}
@@ -572,8 +572,8 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label htmlFor="cand-email" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                Candidate Email <span className="text-red-400">*</span>
+              <label htmlFor="cand-email" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                Candidate Email <span className="text-[#F84266]">*</span>
               </label>
               <input
                 id="cand-email"
@@ -585,18 +585,18 @@ export default function EmployerDashboard({
                   setCandEmail(e.target.value);
                   clearAssessmentError('candEmail');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
               />
               {assessmentErrors.candEmail && (
-                <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                <p role="alert" className="text-xs text-red-600 mt-1">
                   {assessmentErrors.candEmail}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="cand-phone" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                Candidate Phone <span className="text-red-400">*</span>
+              <label htmlFor="cand-phone" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                Candidate Phone <span className="text-[#F84266]">*</span>
               </label>
               <input
                 id="cand-phone"
@@ -609,17 +609,17 @@ export default function EmployerDashboard({
                   setCandPhone(e.target.value.replace(/[^\d+]/g, ''));
                   clearAssessmentError('candPhone');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
               />
               {assessmentErrors.candPhone && (
-                <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                <p role="alert" className="text-xs text-red-600 mt-1">
                   {assessmentErrors.candPhone}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="cand-id-type" className="block text-xs sm:text-sm font-semibold text-white mb-2">
+              <label htmlFor="cand-id-type" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
                 Candidate ID
               </label>
               <select
@@ -627,7 +627,7 @@ export default function EmployerDashboard({
                 aria-label="Candidate ID Type"
                 value={candIdType}
                 onChange={(e) => setCandIdType(e.target.value)}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
               >
                 {CANDIDATE_ID_TYPES.map((idType) => (
                   <option key={idType} value={idType}>
@@ -638,8 +638,8 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                Upload Resume <span className="text-red-400">*</span>
+              <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                Upload Resume <span className="text-[#F84266]">*</span>
               </label>
               <input
                 ref={resumeInputRef}
@@ -652,9 +652,9 @@ export default function EmployerDashboard({
               <button
                 type="button"
                 onClick={() => resumeInputRef.current?.click()}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] hover:bg-[#404040] text-white text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] hover:bg-[#EBF5FF] border border-[#CBD5E1] hover:border-[#1E88E5] text-[#1E293B] text-xs sm:text-sm flex items-center gap-2.5 transition-colors cursor-pointer text-left"
               >
-                <svg className="w-4 h-4 text-white/90 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <svg className="w-4 h-4 text-[#1E88E5] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="17 8 12 3 7 8" />
                   <line x1="12" y1="3" x2="12" y2="15" />
@@ -663,19 +663,19 @@ export default function EmployerDashboard({
               </button>
 
               {candResume && (
-                <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#3c5686]/80 border border-white/10 flex items-center justify-between gap-3 text-xs text-white">
+                <div className="mt-2.5 px-4 py-2.5 rounded-md bg-[#EBF5FF] border border-[#1E88E5]/30 flex items-center justify-between gap-3 text-xs text-[#1E293B]">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <svg className="w-4 h-4 text-[#4ade80] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <svg className="w-4 h-4 text-[#1E88E5] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" />
                       <path d="m9 12 2 2 4-4" />
                     </svg>
-                    <span className="truncate">{candResume.name}</span>
+                    <span className="truncate font-medium">{candResume.name}</span>
                   </div>
                   <button
                     type="button"
                     onClick={handleRemoveCandResume}
                     aria-label="Remove candidate resume"
-                    className="text-white/80 hover:text-white flex-shrink-0 cursor-pointer"
+                    className="text-[#64748B] hover:text-[#F84266] flex-shrink-0 cursor-pointer font-medium"
                   >
                     × Remove
                   </button>
@@ -683,14 +683,14 @@ export default function EmployerDashboard({
               )}
 
               {assessmentErrors.candResume && (
-                <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                <p role="alert" className="text-xs text-red-600 mt-1">
                   {assessmentErrors.candResume}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-white mb-2">
+              <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
                 Skills
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3">
@@ -698,7 +698,7 @@ export default function EmployerDashboard({
                   aria-label="Job Family"
                   value={jobFamily}
                   onChange={(e) => setJobFamily(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 >
                   <option value="">Job Family</option>
                   {JOB_FAMILIES.map((jf) => (
@@ -712,7 +712,7 @@ export default function EmployerDashboard({
                   aria-label="Skills Family"
                   value={skillsFamily}
                   onChange={(e) => handleSkillsFamilyChange(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 >
                   <option value="">Skills Family</option>
                   {Object.keys(SKILLS_FAMILY_MAP).map((sf) => (
@@ -723,7 +723,7 @@ export default function EmployerDashboard({
                 </select>
               </div>
 
-              <div className="w-full min-h-[46px] px-3.5 py-2.5 rounded-md bg-[#353535] flex flex-wrap items-center gap-2">
+              <div className="w-full min-h-[46px] px-3.5 py-2.5 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] flex flex-wrap items-center gap-2">
                 {selectedSkills.map((skill) => (
                   <button
                     key={skill}
@@ -731,7 +731,7 @@ export default function EmployerDashboard({
                     onClick={() => handleRemoveSkillPill(skill)}
                     aria-label={`Remove skill ${skill}`}
                     title="Click to remove"
-                    className="px-3.5 py-1 rounded-full bg-white text-gray-900 text-xs font-semibold hover:bg-gray-200 transition-colors cursor-pointer"
+                    className="px-3.5 py-1 rounded-full bg-[#EBF5FF] border border-[#1E88E5]/30 text-[#1565C0] text-xs font-semibold hover:bg-[#4FC3F7]/25 transition-colors cursor-pointer"
                   >
                     {skill}
                   </button>
@@ -740,7 +740,7 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-white mb-2">
+              <label className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
                 Cost Unit
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3">
@@ -748,7 +748,7 @@ export default function EmployerDashboard({
                   aria-label="Cost Unit Group"
                   value={costUnitGroup}
                   onChange={(e) => setCostUnitGroup(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 >
                   {COST_UNIT_GROUPS.map((group) => (
                     <option key={group} value={group}>
@@ -761,7 +761,7 @@ export default function EmployerDashboard({
                   aria-label="Cost Unit Team"
                   value={costUnitTeam}
                   onChange={(e) => setCostUnitTeam(e.target.value)}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 >
                   {COST_UNIT_TEAMS.map((team) => (
                     <option key={team} value={team}>
@@ -775,7 +775,7 @@ export default function EmployerDashboard({
                 aria-label="Cost Unit Code"
                 value={costUnitCode}
                 onChange={(e) => setCostUnitCode(e.target.value)}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
               >
                 {COST_UNIT_CODES.map((code) => (
                   <option key={code} value={code}>
@@ -786,7 +786,7 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label htmlFor="credit-card-type" className="block text-xs sm:text-sm font-semibold text-white mb-2">
+              <label htmlFor="credit-card-type" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
                 Credit Cards
               </label>
               <select
@@ -794,7 +794,7 @@ export default function EmployerDashboard({
                 aria-label="Credit Card Type"
                 value={creditCard}
                 onChange={(e) => setCreditCard(e.target.value)}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] text-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
               >
                 {CREDIT_CARD_OPTIONS.map((card) => (
                   <option key={card} value={card}>
@@ -805,8 +805,8 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label htmlFor="cardholder-name" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                Cardholder Name <span className="text-red-400">*</span>
+              <label htmlFor="cardholder-name" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                Cardholder Name <span className="text-[#F84266]">*</span>
               </label>
               <input
                 id="cardholder-name"
@@ -818,18 +818,18 @@ export default function EmployerDashboard({
                   setCardholderName(e.target.value);
                   clearAssessmentError('cardholderName');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
               />
               {assessmentErrors.cardholderName && (
-                <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                <p role="alert" className="text-xs text-red-600 mt-1">
                   {assessmentErrors.cardholderName}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="card-number" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                Credit Card Number <span className="text-red-400">*</span>
+              <label htmlFor="card-number" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                Credit Card Number <span className="text-[#F84266]">*</span>
               </label>
               <input
                 id="card-number"
@@ -842,10 +842,10 @@ export default function EmployerDashboard({
                   setCardNumber(formatCardNumber(e.target.value));
                   clearAssessmentError('cardNumber');
                 }}
-                className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
               />
               {assessmentErrors.cardNumber && (
-                <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                <p role="alert" className="text-xs text-red-600 mt-1">
                   {assessmentErrors.cardNumber}
                 </p>
               )}
@@ -853,8 +853,8 @@ export default function EmployerDashboard({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label htmlFor="card-expiry" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                  Expiry Date (MM/YY) <span className="text-red-400">*</span>
+                <label htmlFor="card-expiry" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                  Expiry Date (MM/YY) <span className="text-[#F84266]">*</span>
                 </label>
                 <input
                   id="card-expiry"
@@ -868,18 +868,18 @@ export default function EmployerDashboard({
                     setExpiryDate(formatExpiry(e.target.value));
                     clearAssessmentError('expiryDate');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 {assessmentErrors.expiryDate && (
-                  <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                  <p role="alert" className="text-xs text-red-600 mt-1">
                     {assessmentErrors.expiryDate}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="card-cvv" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                  CVV / CVC <span className="text-red-400">*</span>
+                <label htmlFor="card-cvv" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                  CVV / CVC <span className="text-[#F84266]">*</span>
                 </label>
                 <input
                   id="card-cvv"
@@ -893,10 +893,10 @@ export default function EmployerDashboard({
                     setCvv(e.target.value.replace(/\D/g, ''));
                     clearAssessmentError('cvv');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 {assessmentErrors.cvv && (
-                  <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                  <p role="alert" className="text-xs text-red-600 mt-1">
                     {assessmentErrors.cvv}
                   </p>
                 )}
@@ -905,8 +905,8 @@ export default function EmployerDashboard({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div className="sm:col-span-2">
-                <label htmlFor="billing-address" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                  Billing Address <span className="text-red-400">*</span>
+                <label htmlFor="billing-address" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                  Billing Address <span className="text-[#F84266]">*</span>
                 </label>
                 <input
                   id="billing-address"
@@ -918,18 +918,18 @@ export default function EmployerDashboard({
                     setBillingAddress(e.target.value);
                     clearAssessmentError('billingAddress');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 {assessmentErrors.billingAddress && (
-                  <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                  <p role="alert" className="text-xs text-red-600 mt-1">
                     {assessmentErrors.billingAddress}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="billing-zip" className="block text-xs sm:text-sm font-semibold text-white mb-2">
-                  Billing Zip/Postal Code <span className="text-red-400">*</span>
+                <label htmlFor="billing-zip" className="block text-xs sm:text-sm font-medium text-[#1E293B] mb-2">
+                  Billing Zip/Postal Code <span className="text-[#F84266]">*</span>
                 </label>
                 <input
                   id="billing-zip"
@@ -941,10 +941,10 @@ export default function EmployerDashboard({
                     setBillingZip(e.target.value);
                     clearAssessmentError('billingZip');
                   }}
-                  className="w-full px-4 py-3 rounded-md bg-[#353535] text-white placeholder-gray-400 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#50e3c2]"
+                  className="w-full px-4 py-3 rounded-md bg-[#F8FAFC] border border-[#CBD5E1] text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#1E88E5] focus:ring-2 focus:ring-[#1E88E5]/20"
                 />
                 {assessmentErrors.billingZip && (
-                  <p role="alert" className="text-xs text-[#ff8a8a] mt-1">
+                  <p role="alert" className="text-xs text-red-600 mt-1">
                     {assessmentErrors.billingZip}
                   </p>
                 )}
@@ -952,7 +952,7 @@ export default function EmployerDashboard({
             </div>
 
             <div>
-              <label className="w-full px-4 py-3.5 rounded-md bg-[#3b5b92]/80 border border-white/10 flex items-start gap-3 text-xs sm:text-[13px] text-white leading-relaxed cursor-pointer">
+              <label className="w-full px-4 py-3.5 rounded-md bg-[#EBF5FF] border border-[#1E88E5]/25 border-l-4 border-l-[#1E88E5] flex items-start gap-3 text-xs sm:text-[13px] text-[#1565C0] leading-relaxed cursor-pointer">
                 <input
                   type="checkbox"
                   checked={authorizePayment}
@@ -960,7 +960,7 @@ export default function EmployerDashboard({
                     setAuthorizePayment(e.target.checked);
                     clearAssessmentError('authorizePayment');
                   }}
-                  className="w-4 h-4 mt-0.5 accent-[#50e3c2] flex-shrink-0 cursor-pointer"
+                  className="w-4 h-4 mt-0.5 accent-[#1E88E5] flex-shrink-0 cursor-pointer"
                 />
                 <span>
                   I authorize Delos Infosystems Private Limited to debit the
@@ -969,7 +969,7 @@ export default function EmployerDashboard({
                 </span>
               </label>
               {assessmentErrors.authorizePayment && (
-                <p role="alert" className="text-xs text-[#ff8a8a] mt-1.5">
+                <p role="alert" className="text-xs text-red-600 mt-1.5">
                   {assessmentErrors.authorizePayment}
                 </p>
               )}
@@ -978,14 +978,14 @@ export default function EmployerDashboard({
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <button
                 type="submit"
-                className="px-9 py-2.5 rounded-md bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] hover:opacity-95 text-white font-semibold text-sm transition-opacity cursor-pointer shadow"
+                className="px-9 py-2.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
               >
                 Submit
               </button>
               <button
                 type="button"
                 onClick={handleAssessmentReset}
-                className="px-9 py-2.5 rounded-md bg-[#353535] hover:bg-[#444444] text-white font-semibold text-sm transition-colors cursor-pointer"
+                className="px-9 py-2.5 rounded-md bg-[#F1F5F9] hover:bg-slate-200 border border-[#CBD5E1] text-[#1E293B] font-semibold text-sm transition-colors cursor-pointer"
               >
                 Reset
               </button>
@@ -998,14 +998,14 @@ export default function EmployerDashboard({
         <div
           role="tabpanel"
           aria-label="Candidate List"
-          className="w-full rounded-lg bg-gradient-to-br from-[#374672] via-[#536084] to-[#878ea4] p-4 sm:p-7 shadow-2xl text-white"
+          className="w-full rounded-2xl bg-white border border-[#E2E8F0] p-4 sm:p-7 shadow-lg text-[#1E293B]"
         >
           <form
             onSubmit={handleCandidateSearch}
-            className="w-full rounded-2xl md:rounded-full bg-[#1f293d] px-3 py-2.5 mb-6 flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-0 shadow-inner"
+            className="w-full rounded-2xl md:rounded-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2.5 mb-6 flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-0 shadow-sm"
           >
-            <div className="flex items-center gap-2 px-3 py-1.5 flex-1 min-w-0 border-b md:border-b-0 md:border-r border-white/15">
-              <svg className="w-4 h-4 text-gray-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <div className="flex items-center gap-2 px-3 py-1.5 flex-1 min-w-0 border-b md:border-b-0 md:border-r border-[#E2E8F0]">
+              <svg className="w-4 h-4 text-[#64748B] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
@@ -1015,12 +1015,12 @@ export default function EmployerDashboard({
                 aria-label="Search by Candidate Name, Email ID or Phone"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-w-0 w-full bg-transparent text-white placeholder-gray-400 text-xs sm:text-sm outline-none"
+                className="min-w-0 w-full bg-transparent text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-2 px-3 py-1.5 flex-1 min-w-0 border-b md:border-b-0 md:border-r border-white/15">
-              <svg className="w-4 h-4 text-gray-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <div className="flex items-center gap-2 px-3 py-1.5 flex-1 min-w-0 border-b md:border-b-0 md:border-r border-[#E2E8F0]">
+              <svg className="w-4 h-4 text-[#64748B] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
@@ -1030,16 +1030,16 @@ export default function EmployerDashboard({
                 aria-label="Filter by Location"
                 value={searchLocation}
                 onChange={(e) => setSearchLocation(e.target.value)}
-                className="min-w-0 w-full bg-transparent text-white placeholder-gray-400 text-xs sm:text-sm outline-none"
+                className="min-w-0 w-full bg-transparent text-[#1E293B] placeholder-[#64748B] text-xs sm:text-sm outline-none"
               />
             </div>
 
-            <div className="flex items-center px-3 py-1.5 flex-1 min-w-0 border-b md:border-b-0 md:border-r border-white/15">
+            <div className="flex items-center px-3 py-1.5 flex-1 min-w-0 border-b md:border-b-0 md:border-r border-[#E2E8F0]">
               <select
                 aria-label="Filter by Job Family"
                 value={searchJobFamily}
                 onChange={(e) => setSearchJobFamily(e.target.value)}
-                className="w-full bg-[#1f293d] text-white text-xs sm:text-sm outline-none cursor-pointer"
+                className="w-full bg-transparent text-[#1E293B] text-xs sm:text-sm outline-none cursor-pointer"
               >
                 <option value="">Job Family</option>
                 {JOB_FAMILIES.map((jf) => (
@@ -1054,13 +1054,13 @@ export default function EmployerDashboard({
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="text-xs sm:text-sm text-white/85 hover:text-white px-2 cursor-pointer"
+                className="text-xs sm:text-sm text-[#64748B] hover:text-[#6A286E] px-2 cursor-pointer transition-colors"
               >
                 Clear
               </button>
               <button
                 type="submit"
-                className="px-6 py-2 rounded-full bg-[#1cc8e0] hover:bg-[#17b5cc] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                className="px-6 py-2 rounded-full bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm"
               >
                 Search
               </button>
@@ -1068,26 +1068,26 @@ export default function EmployerDashboard({
           </form>
 
           <div className="grid grid-cols-1 md:grid-cols-[195px_1fr] gap-5 items-start">
-            <aside className="rounded-lg bg-[#4e69a8]/80 p-5 border border-white/10">
-              <h2 className="text-base font-bold text-white pb-3 border-b border-white/15 mb-4">
+            <aside className="rounded-xl bg-[#F8FAFC] p-5 border border-[#E2E8F0]">
+              <h2 className="text-base font-bold text-[#6A286E] pb-3 border-b border-[#E2E8F0] mb-4">
                 Filter
               </h2>
 
               <div>
-                <h3 className="text-sm font-semibold text-white mb-2.5">
+                <h3 className="text-sm font-semibold text-[#1E293B] mb-2.5">
                   Gender
                 </h3>
                 <div className="flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-2">
                   {FILTER_GENDERS.map((gender) => (
                     <label
                       key={gender}
-                      className="flex items-center gap-2.5 text-xs sm:text-sm text-white/95 cursor-pointer"
+                      className="flex items-center gap-2.5 text-xs sm:text-sm text-[#1E293B] cursor-pointer"
                     >
                       <input
                         type="checkbox"
                         checked={selectedGenders.includes(gender)}
                         onChange={() => toggleGenderFilter(gender)}
-                        className="w-3.5 h-3.5 accent-[#1cc8e0] rounded cursor-pointer"
+                        className="w-3.5 h-3.5 accent-[#1E88E5] rounded cursor-pointer"
                       />
                       <span>{gender}</span>
                     </label>
@@ -1095,23 +1095,23 @@ export default function EmployerDashboard({
                 </div>
               </div>
 
-              <div className="border-t border-white/15 my-4" />
+              <div className="border-t border-[#E2E8F0] my-4" />
 
               <div>
-                <h3 className="text-sm font-semibold text-white mb-2.5">
+                <h3 className="text-sm font-semibold text-[#1E293B] mb-2.5">
                   Skills
                 </h3>
                 <div className="flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-2">
                   {FILTER_SKILLS.map((skill) => (
                     <label
                       key={skill}
-                      className="flex items-center gap-2.5 text-xs sm:text-sm text-white/95 cursor-pointer"
+                      className="flex items-center gap-2.5 text-xs sm:text-sm text-[#1E293B] cursor-pointer"
                     >
                       <input
                         type="checkbox"
                         checked={selectedFilterSkills.includes(skill)}
                         onChange={() => toggleSkillFilter(skill)}
-                        className="w-3.5 h-3.5 accent-[#1cc8e0] rounded cursor-pointer"
+                        className="w-3.5 h-3.5 accent-[#1E88E5] rounded cursor-pointer"
                       />
                       <span>{skill}</span>
                     </label>
@@ -1122,35 +1122,35 @@ export default function EmployerDashboard({
 
             <div className="flex flex-col gap-3.5 min-w-0">
               {filteredCandidates.length === 0 ? (
-                <div className="rounded-lg bg-[#4e69a8]/60 p-8 text-center text-sm text-white/90">
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-8 text-center text-sm text-[#64748B]">
                   No candidates match the selected filters.
                 </div>
               ) : (
                 filteredCandidates.map((cand) => (
                   <div
                     key={cand.id}
-                    className="rounded-lg bg-[#4e69a8]/80 border border-white/10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#4FC3F7] transition-colors px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       <div
-                        className={`w-11 h-11 rounded-full ${cand.avatarBg} text-white font-bold text-lg flex items-center justify-center flex-shrink-0 shadow`}
+                        className={`w-11 h-11 rounded-full ${cand.avatarBg} text-white font-bold text-lg flex items-center justify-center flex-shrink-0 shadow-sm`}
                       >
                         {cand.avatarLetter}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm sm:text-base font-bold text-white truncate">
+                        <h3 className="text-sm sm:text-base font-bold text-[#1E293B] truncate">
                           {cand.name}
                         </h3>
-                        <p className="text-xs text-white/80 mb-1.5">
+                        <p className="text-xs text-[#64748B] mb-1.5">
                           {cand.company}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-white/90">
-                          <span>Skills: {cand.skills.join(', ')}</span>
-                          <span className="text-white/40">|</span>
-                          <span>Percentile Score: {cand.percentile}</span>
-                          <span className="text-white/40">|</span>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-[#64748B]">
+                          <span>Skills: <span className="text-[#1E293B] font-medium">{cand.skills.join(', ')}</span></span>
+                          <span className="text-slate-300">|</span>
+                          <span>Percentile Score: <span className="text-[#1E88E5] font-semibold">{cand.percentile}</span></span>
+                          <span className="text-slate-300">|</span>
                           <span className="inline-flex items-center gap-1">
-                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                            <svg className="w-3.5 h-3.5 text-[#1E88E5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                               <circle cx="12" cy="10" r="3" />
                             </svg>
@@ -1163,7 +1163,7 @@ export default function EmployerDashboard({
                     <button
                       type="button"
                       onClick={() => setReportCandidate(cand)}
-                      className="self-start sm:self-center px-5 py-2 rounded-md bg-[#1cc8e0] hover:bg-[#17b5cc] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex-shrink-0"
+                      className="self-start sm:self-center px-5 py-2 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer flex-shrink-0 shadow-sm"
                     >
                       View Report
                     </button>
@@ -1180,19 +1180,19 @@ export default function EmployerDashboard({
           role="dialog"
           aria-modal="true"
           aria-labelledby="request-success-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
         >
-          <div className="w-full max-w-[380px] max-h-[90vh] overflow-y-auto rounded-xl bg-white px-6 py-8 sm:px-8 sm:py-9 text-center shadow-2xl">
-            <div className="w-14 h-14 rounded-full bg-green-100 mx-auto flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+          <div className="w-full max-w-[380px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2E8F0] px-6 py-8 sm:px-8 sm:py-9 text-center shadow-2xl">
+            <div className="w-14 h-14 rounded-full bg-[#EBF5FF] mx-auto flex items-center justify-center mb-4">
+              <svg className="w-8 h-8 text-[#1E88E5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
             </div>
-            <h2 id="request-success-title" className="text-2xl font-bold text-[#003b82] mb-2">
+            <h2 id="request-success-title" className="text-2xl font-bold text-[#6A286E] mb-2">
               Request Submitted!
             </h2>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-6">
+            <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-6">
               Skill assessment request has been created successfully.
             </p>
             <button
@@ -1202,7 +1202,7 @@ export default function EmployerDashboard({
                 handleAssessmentReset();
                 setActiveTab('candidates');
               }}
-              className="px-8 py-2.5 rounded-md bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] hover:opacity-95 text-white font-semibold text-sm transition-opacity cursor-pointer shadow"
+              className="px-8 py-2.5 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white font-semibold text-sm transition-all cursor-pointer shadow-md"
             >
               View Candidates
             </button>
@@ -1215,9 +1215,9 @@ export default function EmployerDashboard({
           role="dialog"
           aria-modal="true"
           aria-labelledby="candidate-report-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
         >
-          <div className="w-full max-w-[440px] max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 sm:p-8 shadow-2xl text-gray-800">
+          <div className="w-full max-w-[440px] max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xl text-[#1E293B]">
             <div className="flex items-center gap-4 mb-5">
               <div
                 className={`w-12 h-12 rounded-full ${reportCandidate.avatarBg} text-white font-bold text-xl flex items-center justify-center flex-shrink-0`}
@@ -1225,43 +1225,43 @@ export default function EmployerDashboard({
                 {reportCandidate.avatarLetter}
               </div>
               <div className="min-w-0">
-                <h2 id="candidate-report-title" className="text-lg font-bold text-[#003b82] truncate">
+                <h2 id="candidate-report-title" className="text-lg font-bold text-[#6A286E] truncate">
                   {reportCandidate.name}
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#64748B]">
                   {reportCandidate.company} • {reportCandidate.location}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-2.5 text-sm mb-6">
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2.5 text-sm mb-6">
               <div className="flex justify-between gap-4">
-                <span className="text-gray-500">Percentile Score</span>
-                <span className="font-bold text-[#003b82]">
+                <span className="text-[#64748B]">Percentile Score</span>
+                <span className="font-bold text-[#1E88E5]">
                   {reportCandidate.percentile}%
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-gray-500">Job Family</span>
-                <span className="font-medium text-gray-800">
+                <span className="text-[#64748B]">Job Family</span>
+                <span className="font-medium text-[#1E293B]">
                   {reportCandidate.jobFamily}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-gray-500">Gender</span>
-                <span className="font-medium text-gray-800">
+                <span className="text-[#64748B]">Gender</span>
+                <span className="font-medium text-[#1E293B]">
                   {reportCandidate.gender}
                 </span>
               </div>
               <div className="pt-1">
-                <span className="text-gray-500 block mb-1.5">
+                <span className="text-[#64748B] block mb-1.5">
                   Assessed Skills
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {reportCandidate.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="px-3 py-1 rounded-full bg-[#00408c]/10 text-[#00408c] text-xs font-semibold"
+                      className="px-3 py-1 rounded-full bg-[#EBF5FF] border border-[#1E88E5]/25 text-[#1565C0] text-xs font-semibold"
                     >
                       {skill}
                     </span>
@@ -1274,7 +1274,7 @@ export default function EmployerDashboard({
               <button
                 type="button"
                 onClick={() => setReportCandidate(null)}
-                className="px-6 py-2 rounded-md bg-gradient-to-r from-[#50e3c2] to-[#2c8a7e] text-white text-sm font-semibold cursor-pointer"
+                className="px-6 py-2 rounded-md bg-gradient-to-r from-[#1E88E5] to-[#4FC3F7] hover:from-[#6A286E] hover:to-[#6A286E] text-white text-sm font-semibold transition-all cursor-pointer shadow-sm"
               >
                 Close
               </button>

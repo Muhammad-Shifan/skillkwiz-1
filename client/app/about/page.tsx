@@ -6,21 +6,86 @@ import Footer from '@/component/Footer';
 
 const cards = [
     {
-        gif: '/eye.gif',
+        id: 'vision',
         title: 'OUR VISION',
         desc: 'We envision a future where skill assessments empower companies to grow confidently by hiring and developing talent based on data, not guesswork.',
     },
     {
-        gif: '/mission.gif',
+        id: 'mission',
         title: 'OUR MISSION',
         desc: 'We envision a future where skill assessments empower companies to grow confidently by hiring and developing talent based on data, not guesswork.',
     },
     {
-        gif: '/purpose.gif',
+        id: 'purpose',
         title: 'OUR PURPOSE',
         desc: 'We envision a future where skill assessments empower companies to grow confidently by hiring and developing talent based on data, not guesswork.',
     },
 ];
+
+function FeatureCardIcon({ id, isOpen }: { id: string; isOpen: boolean }) {
+    const primaryStroke = isOpen ? '#FFFFFF' : '#1E88E5';
+    const accentStroke = '#4FC3F7';
+
+    if (id === 'vision') {
+        return (
+            <svg
+                className="w-12 h-12 transition-colors duration-300"
+                viewBox="0 0 48 48"
+                fill="none"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <path
+                    d="M4 24s7.5-12 20-12 20 12 20 12-7.5 12-20 12S4 24 4 24Z"
+                    stroke={primaryStroke}
+                />
+                <circle cx="24" cy="24" r="6" stroke={accentStroke} />
+                <circle cx="24" cy="24" r="2" fill={primaryStroke} stroke="none" />
+            </svg>
+        );
+    }
+
+    if (id === 'mission') {
+        return (
+            <svg
+                className="w-12 h-12 transition-colors duration-300"
+                viewBox="0 0 48 48"
+                fill="none"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <circle cx="24" cy="24" r="18" stroke={primaryStroke} />
+                <circle cx="24" cy="24" r="11" stroke={accentStroke} />
+                <circle cx="24" cy="24" r="4" stroke={primaryStroke} />
+            </svg>
+        );
+    }
+
+    return (
+        <svg
+            className="w-12 h-12 transition-colors duration-300"
+            viewBox="0 0 48 48"
+            fill="none"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path
+                d="M24 6a12 12 0 0 0-7.5 21.4c1.2 1 2 2.4 2.2 4h10.6c.2-1.6 1-3 2.2-4A12 12 0 0 0 24 6Z"
+                stroke={primaryStroke}
+            />
+            <line x1="19" y1="36" x2="29" y2="36" stroke={accentStroke} />
+            <line x1="21" y1="41" x2="27" y2="41" stroke={accentStroke} />
+            <path d="M24 14v6" stroke={accentStroke} />
+            <path d="M21 17h6" stroke={accentStroke} />
+        </svg>
+    );
+}
 
 export default function AboutPage() {
     const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -47,7 +112,7 @@ export default function AboutPage() {
     };
 
     return (
-        <main className="w-full bg-white">
+        <main className="w-full bg-white text-[#1E293B]">
             <style>{`
                 @keyframes floatCenter {
                     0%, 100% {
@@ -63,18 +128,18 @@ export default function AboutPage() {
                 }
             `}</style>
 
-            <section className="relative w-full h-[280px] sm:h-[310px] overflow-hidden flex items-center justify-center bg-[#06183b]">
+            <section className="relative w-full h-[280px] sm:h-[310px] overflow-hidden flex items-center justify-center bg-[#1565C0]">
                 <video
                     autoPlay
                     loop
                     muted
                     playsInline
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover opacity-35"
                 >
                     <source src="/topvideo.mp4" type="video/mp4" />
                 </video>
 
-                <div className="absolute inset-0 bg-[#051b42]/45" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#1565C0]/85 via-[#1E88E5]/75 to-[#1565C0]/85" />
 
                 <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white flex flex-col items-center">
                     <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide uppercase mb-3">
@@ -88,20 +153,20 @@ export default function AboutPage() {
                     </p>
                     <Link
                         href="/services"
-                        className="bg-[#ef4460] hover:bg-[#dc3551] text-white font-semibold text-sm px-8 py-2.5 rounded-md transition-colors shadow-md"
+                        className="bg-[#F84266] hover:bg-[#e03255] text-white font-semibold text-sm px-8 py-2.5 rounded-md transition-colors shadow-md"
                     >
                         Sign Up
                     </Link>
                 </div>
             </section>
 
-            <section className="w-full py-8 px-6">
+            <section className="w-full py-10 px-6">
                 <div className="max-w-[1230px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                     {cards.map((card, idx) => {
                         const isOpen = activeCardIndex === idx;
                         return (
                             <div
-                                key={idx}
+                                key={card.id}
                                 role="button"
                                 tabIndex={0}
                                 aria-expanded={isOpen}
@@ -112,29 +177,27 @@ export default function AboutPage() {
                                         toggleCard(idx);
                                     }
                                 }}
-                                className={`group rounded-lg px-6 sm:px-8 py-8 text-center transition-all duration-500 ease-in-out flex flex-col items-center justify-center min-h-[230px] cursor-pointer ${
+                                className={`group rounded-lg px-6 sm:px-8 py-8 text-center border transition-all duration-500 ease-in-out flex flex-col items-center justify-center min-h-[230px] cursor-pointer ${
                                     isOpen
-                                        ? 'bg-[#00408c] shadow-xl'
-                                        : 'bg-white hover:bg-[#00408c] shadow-[0_4px_20px_rgba(0,0,0,0.08)] hover:shadow-xl'
+                                        ? 'bg-gradient-to-br from-[#1565C0] to-[#1E88E5] border-[#4FC3F7] shadow-xl'
+                                        : 'bg-white border-[#4FC3F7]/30 hover:border-[#4FC3F7] hover:bg-gradient-to-br hover:from-[#1565C0] hover:to-[#1E88E5] shadow-[0_4px_20px_rgba(30,136,229,0.08)] hover:shadow-xl'
                                 }`}
                             >
                                 <div
-                                    className={`w-28 h-28 flex items-center justify-center mb-2 transition-transform duration-500 ${
-                                        isOpen ? 'scale-105' : 'group-hover:scale-105'
+                                    className={`w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all duration-500 ${
+                                        isOpen
+                                            ? 'bg-white/15 scale-105'
+                                            : 'bg-[#1E88E5]/10 group-hover:bg-white/15 group-hover:scale-105'
                                     }`}
                                 >
-                                    <img
-                                        src={card.gif}
-                                        alt={card.title}
-                                        className="w-full h-full object-contain"
-                                    />
+                                    <FeatureCardIcon id={card.id} isOpen={isOpen} />
                                 </div>
 
                                 <h2
                                     className={`text-sm sm:text-base font-bold tracking-wide transition-colors duration-500 ${
                                         isOpen
                                             ? 'text-white'
-                                            : 'text-gray-800 group-hover:text-white'
+                                            : 'text-[#1E293B] group-hover:text-white'
                                     }`}
                                 >
                                     {card.title}
@@ -160,18 +223,18 @@ export default function AboutPage() {
             <section className="w-full py-12 sm:py-16 px-6 bg-white">
                 <div className="max-w-[1090px] mx-auto flex flex-col md:flex-row items-center justify-between gap-10 lg:gap-16">
                     <div className="flex flex-col items-start text-left md:flex-1 max-w-[550px]">
-                        <h2 className="text-[32px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight leading-tight text-[#00408c] mb-5">
+                        <h2 className="text-[32px] sm:text-[38px] lg:text-[42px] font-bold tracking-tight leading-tight text-[#1E88E5] mb-5">
                             Who We Are ?
                         </h2>
-                        <p className="text-[15px] sm:text-[16px] text-gray-900 leading-[1.6] mb-6">
+                        <p className="text-[15px] sm:text-[16px] text-[#1E293B] leading-[1.6] mb-6">
                             We are your partner in skill assessment. Our expertise lies in
                             assessing skill levels in people and quantifying them...
                         </p>
-                        <p className="text-[13px] sm:text-[14px] italic text-gray-900 leading-relaxed mb-4">
+                        <p className="text-[13px] sm:text-[14px] italic text-[#1E293B] leading-relaxed mb-4">
                             &quot;SkillKwiz has a single purpose and that is to create
                             stakeholder value...&quot;
                         </p>
-                        <div className="text-[13px] sm:text-[14px] font-medium text-gray-900 leading-[1.4]">
+                        <div className="text-[13px] sm:text-[14px] font-medium text-[#1E293B] leading-[1.4]">
                             <b>
                                 <p>-Venugopal B A</p>
                                 <p>CEO, SkillKwiz</p>
@@ -207,7 +270,7 @@ export default function AboutPage() {
 
             <section className="w-full pt-10 pb-14 px-6 bg-white">
                 <div className="max-w-[1090px] mx-auto flex flex-col md:flex-row items-start gap-8 lg:gap-10">
-                    <div className="w-full max-w-[360px] md:w-[340px] lg:w-[360px] mx-auto md:mx-0 flex-shrink-0 bg-[#ef4460] px-6 pt-6 pb-5 flex flex-col items-center">
+                    <div className="w-full max-w-[360px] md:w-[340px] lg:w-[360px] mx-auto md:mx-0 flex-shrink-0 bg-[#F84266] px-6 pt-6 pb-5 flex flex-col items-center">
                         <div className="w-full aspect-[1/0.9] overflow-hidden bg-gray-200">
                             <img
                                 src="/venugopal.png"
@@ -220,7 +283,7 @@ export default function AboutPage() {
                         </p>
                     </div>
 
-                    <div className="flex-1 md:pt-5 text-left text-gray-900 text-[15px] sm:text-[16px] leading-[1.6] space-y-5">
+                    <div className="flex-1 md:pt-5 text-left text-[#1E293B] text-[15px] sm:text-[16px] leading-[1.6] space-y-5">
                         <p>
                             Venugopal B A, a veteran leader in the IT industry with experience
                             spanning 24 years in senior leadership roles, has chosen to take on
@@ -259,7 +322,7 @@ export default function AboutPage() {
                                 type="button"
                                 onClick={handlePlayVideo}
                                 aria-label="Play video"
-                                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#00408c] hover:bg-[#003270] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1E88E5] hover:bg-[#1565C0] text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer"
                             >
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
