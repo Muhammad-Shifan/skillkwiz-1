@@ -10,11 +10,13 @@ import {
   COST_UNIT_GROUPS,
   COST_UNIT_TEAMS,
   CREDIT_CARD_OPTIONS,
+  DEPARTMENTS,
   EMAIL_REGEX,
   INITIAL_CANDIDATES,
   JOB_FAMILIES,
   JOB_FAMILY_SKILLS_MAP,
 } from '@/component/services/constants';
+import { updateAuthSession, type SkillKwizUser } from '@/lib/authSession';
 import type {
   Candidate,
   DashboardTab,
@@ -22,26 +24,61 @@ import type {
   EmployerProfileState,
 } from '@/component/services/types';
 
+function buildInitialEmployerProfile(
+  initialProfile: EmployerProfileData,
+  profileCompleted: boolean
+): EmployerProfileState {
+  const hasExplicitName =
+    Boolean(initialProfile.firstName.trim()) ||
+    Boolean(initialProfile.lastName.trim());
+  const firstName = hasExplicitName
+    ? initialProfile.firstName.trim()
+    : profileCompleted
+      ? 'Robert'
+      : '';
+  const lastName = hasExplicitName
+    ? initialProfile.lastName.trim()
+    : profileCompleted
+      ? 'Jane'
+      : '';
+  const fullName = `${firstName} ${lastName}`.trim() || 'Robert Jane';
+
+  return {
+    firstName,
+    lastName,
+    name: fullName,
+    company: initialProfile.companyName.trim() || 'Amazon',
+    email: initialProfile.email?.trim() || '',
+    department:
+      initialProfile.department || (profileCompleted ? 'Human Resources' : ''),
+    contactNo: initialProfile.phone.trim() || '6380101407',
+    authorizedToPay: initialProfile.authorizedToPay ?? '',
+    photoName: initialProfile.photoName ?? '',
+    photoUrl: initialProfile.photoPreviewUrl,
+  };
+}
+
 export default function EmployerDashboard({
   initialProfile,
+  profileCompleted = true,
+  onProfileCompleted,
   onSwitchToEmployeeLogin,
 }: {
   initialProfile: EmployerProfileData;
+  profileCompleted?: boolean;
+  onProfileCompleted?: (updated: SkillKwizUser) => void;
   onSwitchToEmployeeLogin?: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<DashboardTab>('profile');
 
-  const [profile, setProfile] = useState<EmployerProfileState>({
-    name:
-      `${initialProfile.firstName} ${initialProfile.lastName}`.trim() ||
-      'Robert Jane',
-    company: initialProfile.companyName.trim() || 'Amazon',
-    department: initialProfile.department || 'Human Resource',
-    contactNo: initialProfile.phone.trim() || '6380101407',
-    photoUrl: initialProfile.photoPreviewUrl,
-  });
+  const [profile, setProfile] = useState<EmployerProfileState>(() =>
+    buildInitialEmployerProfile(initialProfile, profileCompleted)
+  );
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [editProfileDraft, setEditProfileDraft] = useState<EmployerProfileState>(profile);
+  const [editProfileDraft, setEditProfileDraft] =
+    useState<EmployerProfileState>(profile);
+  const [profileSaveError, setProfileSaveError] = useState('');
+  const profilePhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   const [candFirstName, setCandFirstName] = useState('');
   const [candLastName, setCandLastName] = useState('');
@@ -72,6 +109,26 @@ export default function EmployerDashboard({
   const [candidates, setCandidates] = useState<Candidate[]>(INITIAL_CANDIDATES);
 
   useEffect(() => {
+    const nextProfile = buildInitialEmployerProfile(
+      initialProfile,
+      profileCompleted
+    );
+    setProfile(nextProfile);
+    setEditProfileDraft(nextProfile);
+  }, [
+    initialProfile.firstName,
+    initialProfile.lastName,
+    initialProfile.companyName,
+    initialProfile.email,
+    initialProfile.department,
+    initialProfile.phone,
+    initialProfile.authorizedToPay,
+    initialProfile.photoName,
+    initialProfile.photoPreviewUrl,
+    profileCompleted,
+  ]);
+
+  useEffect(() => {
     scrollToTop();
   }, [activeTab]);
 
@@ -84,16 +141,78 @@ export default function EmployerDashboard({
     });
   };
 
+  const handleProfilePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    if (!file) return;
+
+    const previewUrl = URL.createObjectURL(file);
+    setEditProfileDraft((prev) => ({
+      ...prev,
+      photoName: file.name,
+      photoUrl: previewUrl,
+    }));
+    setProfileSaveError('');
+  };
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    setProfile({
-      ...editProfileDraft,
-      name: editProfileDraft.name.trim() || profile.name,
-      company: editProfileDraft.company.trim() || profile.company,
-      department: editProfileDraft.department.trim() || profile.department,
-      contactNo: editProfileDraft.contactNo.trim() || profile.contactNo,
-    });
+    setProfileSaveError('');
+
+    const nextFirstName = editProfileDraft.firstName.trim() || profile.firstName;
+    const nextLastName = editProfileDraft.lastName.trim() || profile.lastName;
+    const nextFullName = `${nextFirstName} ${nextLastName}`.trim() || profile.name;
+    const nextCompany = editProfileDraft.company.trim() || profile.company;
+    const nextEmail = editProfileDraft.email.trim() || profile.email;
+    const nextDepartment = editProfileDraft.department.trim();
+    const nextContactNo = editProfileDraft.contactNo.trim() || profile.contactNo;
+    const nextAuthorizedToPay = editProfileDraft.authorizedToPay;
+    const nextPhotoName = editProfileDraft.photoName || profile.photoName;
+    const nextPhotoUrl = editProfileDraft.photoUrl || profile.photoUrl;
+
+    const hasCompletedOnboardingFields =
+      Boolean(nextDepartment) &&
+      (nextAuthorizedToPay === 'Yes' || nextAuthorizedToPay === 'No') &&
+      Boolean(nextPhotoName || nextPhotoUrl);
+
+    if (!profileCompleted && !hasCompletedOnboardingFields) {
+      setProfileSaveError(
+        'Please select a Department, Payment Authorization, and upload a Photo to finish setup.'
+      );
+      return;
+    }
+
+    const updatedProfile: EmployerProfileState = {
+      firstName: nextFirstName,
+      lastName: nextLastName,
+      name: nextFullName,
+      company: nextCompany,
+      email: nextEmail,
+      department: nextDepartment || profile.department,
+      contactNo: nextContactNo,
+      authorizedToPay: nextAuthorizedToPay,
+      photoName: nextPhotoName,
+      photoUrl: nextPhotoUrl,
+    };
+
+    setProfile(updatedProfile);
     setIsEditingProfile(false);
+
+    const updatedSession = updateAuthSession({
+      firstName: updatedProfile.firstName,
+      lastName: updatedProfile.lastName,
+      fullName: updatedProfile.name,
+      companyName: updatedProfile.company,
+      email: updatedProfile.email,
+      phone: updatedProfile.contactNo,
+      department: updatedProfile.department,
+      authorizedToPay: updatedProfile.authorizedToPay,
+      photoName: updatedProfile.photoName || undefined,
+      profileCompleted: profileCompleted || hasCompletedOnboardingFields,
+    });
+
+    if (updatedSession && onProfileCompleted) {
+      onProfileCompleted(updatedSession);
+    }
   };
 
   const handleCandResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -291,7 +410,7 @@ export default function EmployerDashboard({
       <div
         role="tablist"
         aria-label="Employer dashboard sections"
-        className="w-full rounded-2xl bg-white border border-[#0B3B8C]/20 p-1.5 grid grid-cols-3 mb-4 shadow-sm"
+        className="w-full rounded-2xl bg-white border border-[#C8DAF5] p-1.5 grid grid-cols-3 mb-4 shadow-[0_8px_24px_rgba(11,59,140,0.07)]"
       >
         <button
           type="button"
@@ -302,8 +421,8 @@ export default function EmployerDashboard({
             scrollToTop();
           }}
           className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-xl ${activeTab === 'profile'
-              ? 'bg-[#0B3B8C] text-white shadow-sm'
-              : 'text-slate-700 hover:text-[#0B3B8C] hover:bg-[#F6F9FE]'
+            ? 'bg-[#0B3B8C] text-white shadow-sm'
+            : 'text-slate-700 hover:text-[#0B3B8C] hover:bg-[#F6F9FE]'
             }`}
         >
           Profile
@@ -317,8 +436,8 @@ export default function EmployerDashboard({
             scrollToTop();
           }}
           className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-xl ${activeTab === 'assessment'
-              ? 'bg-[#0B3B8C] text-white shadow-sm'
-              : 'text-slate-700 hover:text-[#0B3B8C] hover:bg-[#F6F9FE]'
+            ? 'bg-[#0B3B8C] text-white shadow-sm'
+            : 'text-slate-700 hover:text-[#0B3B8C] hover:bg-[#F6F9FE]'
             }`}
         >
           Assessment Request
@@ -332,8 +451,8 @@ export default function EmployerDashboard({
             scrollToTop();
           }}
           className={`py-2.5 px-1.5 sm:px-2 text-xs sm:text-sm font-semibold leading-tight transition-colors cursor-pointer rounded-xl ${activeTab === 'candidates'
-              ? 'bg-[#0B3B8C] text-white shadow-sm'
-              : 'text-slate-700 hover:text-[#0B3B8C] hover:bg-[#F6F9FE]'
+            ? 'bg-[#0B3B8C] text-white shadow-sm'
+            : 'text-slate-700 hover:text-[#0B3B8C] hover:bg-[#F6F9FE]'
             }`}
         >
           Candidate List
@@ -344,13 +463,14 @@ export default function EmployerDashboard({
         <div
           role="tabpanel"
           aria-label="Employer Profile"
-          className="w-full rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] p-5 sm:p-8 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-[#1E293B]"
+          className="w-full rounded-2xl bg-white border border-[#C8DAF5] p-5 sm:p-8 shadow-[0_18px_45px_rgba(11,59,140,0.10)] text-[#1E293B]"
         >
           <div className="relative w-full rounded-xl bg-[#F6F9FE] border border-[#E2E8F0] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
             <button
               type="button"
               onClick={() => {
                 setEditProfileDraft(profile);
+                setProfileSaveError('');
                 setIsEditingProfile((prev) => !prev);
               }}
               aria-label="Edit Profile"
@@ -394,8 +514,32 @@ export default function EmployerDashboard({
                   {profile.company}
                 </p>
                 <div className="mt-5 space-y-2 text-xs sm:text-sm text-[#64748B]">
-                  <p>Department : <span className="text-[#1E293B] font-medium">{profile.department}</span></p>
-                  <p>Contact No : <span className="text-[#1E293B] font-medium">{profile.contactNo}</span></p>
+                  {profile.email && (
+                    <p>
+                      Email :{' '}
+                      <span className="text-[#1E293B] font-medium">
+                        {profile.email}
+                      </span>
+                    </p>
+                  )}
+                  <p>
+                    Department :{' '}
+                    <span className="text-[#1E293B] font-medium">
+                      {profile.department || 'Not specified'}
+                    </span>
+                  </p>
+                  <p>
+                    Contact No :{' '}
+                    <span className="text-[#1E293B] font-medium">
+                      {profile.contactNo}
+                    </span>
+                  </p>
+                  <p>
+                    Authorized to Pay :{' '}
+                    <span className="text-[#1E293B] font-medium">
+                      {profile.authorizedToPay || 'Not specified'}
+                    </span>
+                  </p>
                 </div>
               </div>
             ) : (
@@ -403,68 +547,244 @@ export default function EmployerDashboard({
                 onSubmit={handleSaveProfile}
                 className="flex-1 w-full space-y-3 pr-0 sm:pr-8"
               >
-                <input
-                  type="text"
-                  aria-label="Full Name"
-                  value={editProfileDraft.name}
-                  onChange={(e) =>
-                    setEditProfileDraft((prev) => ({
-                      ...prev,
-                      name: e.target.value,
-                    }))
-                  }
-                  placeholder="Full Name"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
-                />
-                <input
-                  type="text"
-                  aria-label="Company"
-                  value={editProfileDraft.company}
-                  onChange={(e) =>
-                    setEditProfileDraft((prev) => ({
-                      ...prev,
-                      company: e.target.value,
-                    }))
-                  }
-                  placeholder="Company"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
-                />
-                <input
-                  type="text"
-                  aria-label="Department"
-                  value={editProfileDraft.department}
-                  onChange={(e) =>
-                    setEditProfileDraft((prev) => ({
-                      ...prev,
-                      department: e.target.value,
-                    }))
-                  }
-                  placeholder="Department"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
-                />
-                <input
-                  type="tel"
-                  aria-label="Contact Number"
-                  value={editProfileDraft.contactNo}
-                  onChange={(e) =>
-                    setEditProfileDraft((prev) => ({
-                      ...prev,
-                      contactNo: e.target.value,
-                    }))
-                  }
-                  placeholder="Contact No"
-                  className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
-                />
+                {profileSaveError && (
+                  <p
+                    role="alert"
+                    className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+                  >
+                    {profileSaveError}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="emp-profile-first-name"
+                      className="block text-xs font-medium text-black mb-1"
+                    >
+                      First Name
+                    </label>
+                    <input
+                      id="emp-profile-first-name"
+                      type="text"
+                      aria-label="First Name"
+                      value={editProfileDraft.firstName}
+                      onChange={(e) =>
+                        setEditProfileDraft((prev) => ({
+                          ...prev,
+                          firstName: e.target.value,
+                        }))
+                      }
+                      placeholder="First Name"
+                      className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="emp-profile-last-name"
+                      className="block text-xs font-medium text-black mb-1"
+                    >
+                      Last Name
+                    </label>
+                    <input
+                      id="emp-profile-last-name"
+                      type="text"
+                      aria-label="Last Name"
+                      value={editProfileDraft.lastName}
+                      onChange={(e) =>
+                        setEditProfileDraft((prev) => ({
+                          ...prev,
+                          lastName: e.target.value,
+                        }))
+                      }
+                      placeholder="Last Name"
+                      className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="emp-profile-company"
+                    className="block text-xs font-medium text-black mb-1"
+                  >
+                    Company
+                  </label>
+                  <input
+                    id="emp-profile-company"
+                    type="text"
+                    aria-label="Company"
+                    value={editProfileDraft.company}
+                    onChange={(e) =>
+                      setEditProfileDraft((prev) => ({
+                        ...prev,
+                        company: e.target.value,
+                      }))
+                    }
+                    placeholder="Company"
+                    className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="emp-profile-email"
+                      className="block text-xs font-medium text-black mb-1"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="emp-profile-email"
+                      type="email"
+                      aria-label="Email"
+                      value={editProfileDraft.email}
+                      onChange={(e) =>
+                        setEditProfileDraft((prev) => ({
+                          ...prev,
+                          email: e.target.value,
+                        }))
+                      }
+                      placeholder="Email"
+                      className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="emp-profile-phone"
+                      className="block text-xs font-medium text-black mb-1"
+                    >
+                      Phone
+                    </label>
+                    <input
+                      id="emp-profile-phone"
+                      type="tel"
+                      aria-label="Contact Number"
+                      value={editProfileDraft.contactNo}
+                      onChange={(e) =>
+                        setEditProfileDraft((prev) => ({
+                          ...prev,
+                          contactNo: e.target.value,
+                        }))
+                      }
+                      placeholder="Contact No"
+                      className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="emp-profile-department"
+                    className="block text-xs font-medium text-black mb-1"
+                  >
+                    Department
+                  </label>
+                  <select
+                    id="emp-profile-department"
+                    aria-label="Department"
+                    value={editProfileDraft.department}
+                    onChange={(e) => {
+                      setEditProfileDraft((prev) => ({
+                        ...prev,
+                        department: e.target.value,
+                      }));
+                      setProfileSaveError('');
+                    }}
+                    className="w-full px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#1E293B] text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20"
+                  >
+                    <option value="">Select Department</option>
+                    {DEPARTMENTS.map((dept) => (
+                      <option key={dept} value={dept}>
+                        {dept}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-black mb-1.5">
+                    Authorized to Pay
+                  </span>
+                  <div className="flex items-center gap-6">
+                    <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-black cursor-pointer">
+                      <input
+                        type="radio"
+                        name="profileAuthorizedToPay"
+                        value="Yes"
+                        checked={editProfileDraft.authorizedToPay === 'Yes'}
+                        onChange={() => {
+                          setEditProfileDraft((prev) => ({
+                            ...prev,
+                            authorizedToPay: 'Yes',
+                          }));
+                          setProfileSaveError('');
+                        }}
+                        className="w-3.5 h-3.5 accent-[#0B3B8C] cursor-pointer"
+                      />
+                      <span>Yes</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-black cursor-pointer">
+                      <input
+                        type="radio"
+                        name="profileAuthorizedToPay"
+                        value="No"
+                        checked={editProfileDraft.authorizedToPay === 'No'}
+                        onChange={() => {
+                          setEditProfileDraft((prev) => ({
+                            ...prev,
+                            authorizedToPay: 'No',
+                          }));
+                          setProfileSaveError('');
+                        }}
+                        className="w-3.5 h-3.5 accent-[#0B3B8C] cursor-pointer"
+                      />
+                      <span>No</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-black mb-1.5">
+                    Photo
+                  </span>
+                  <input
+                    ref={profilePhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    aria-label="Upload Profile Photo"
+                    onChange={handleProfilePhotoChange}
+                    className="hidden"
+                  />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => profilePhotoInputRef.current?.click()}
+                      className="px-3.5 py-2 rounded-md bg-white hover:bg-[#EDF3FC] border border-[#CBD5E1] hover:border-[#0B3B8C] text-[#1E293B] text-xs font-medium transition-colors cursor-pointer"
+                    >
+                      {editProfileDraft.photoUrl ? 'Change Photo' : 'Upload Photo'}
+                    </button>
+                    {editProfileDraft.photoName && (
+                      <span className="text-xs text-[#475569] truncate max-w-[220px]">
+                        {editProfileDraft.photoName}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-md bg-[#F73C5C] text-white text-xs sm:text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-sm"
+                    className="px-5 py-2 rounded-md bg-[#F0386B] text-white text-xs sm:text-sm font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-sm"
                   >
                     Save
                   </button>
                   <button
                     type="button"
-                    onClick={() => setIsEditingProfile(false)}
+                    onClick={() => {
+                      setProfileSaveError('');
+                      setIsEditingProfile(false);
+                    }}
                     className="px-5 py-2 rounded-md bg-[#F1F5F9] hover:bg-slate-200 border border-[#CBD5E1] text-[#1E293B] text-xs sm:text-sm font-semibold cursor-pointer"
                   >
                     Cancel
@@ -480,7 +800,7 @@ export default function EmployerDashboard({
         <div
           role="tabpanel"
           aria-label="Assessment Request"
-          className="w-full rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] p-5 sm:p-10 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-[#1E293B]"
+          className="w-full rounded-2xl bg-white border border-[#C8DAF5] p-5 sm:p-10 shadow-[0_18px_45px_rgba(11,59,140,0.10)] text-[#1E293B]"
         >
           <h1 className="text-2xl sm:text-[30px] font-bold text-center text-black leading-tight mb-7">
             Employer Skill
@@ -735,11 +1055,10 @@ export default function EmployerDashboard({
                           type="button"
                           disabled={alreadyAdded}
                           onClick={() => handleAddSkill(skill)}
-                          className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-                            alreadyAdded
-                              ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                              : 'bg-white text-[#0B3B8C] border-[#C8DAF5] hover:bg-[#EDF3FC] cursor-pointer'
-                          }`}
+                          className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${alreadyAdded
+                            ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                            : 'bg-white text-[#0B3B8C] border-[#C8DAF5] hover:bg-[#EDF3FC] cursor-pointer'
+                            }`}
                         >
                           + {skill}
                         </button>

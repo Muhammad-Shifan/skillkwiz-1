@@ -13,16 +13,24 @@ export interface EmployerProfileData {
   firstName: string;
   lastName: string;
   companyName: string;
+  email?: string;
   department: string;
   phone: string;
+  authorizedToPay?: 'Yes' | 'No' | '';
+  photoName?: string;
   photoPreviewUrl: string | null;
 }
 
 export interface EmployerProfileState {
+  firstName: string;
+  lastName: string;
   name: string;
   company: string;
+  email: string;
   department: string;
   contactNo: string;
+  authorizedToPay: 'Yes' | 'No' | '';
+  photoName: string;
   photoUrl: string | null;
 }
 

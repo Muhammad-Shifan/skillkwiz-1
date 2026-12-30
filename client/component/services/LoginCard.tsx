@@ -290,7 +290,7 @@ export default function LoginCard({
     'w-full py-3.5 rounded-md bg-[#F73C5C] disabled:opacity-60 text-white font-semibold text-sm sm:text-[15px] transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed shadow-md';
 
   return (
-    <div className="w-full max-w-[450px] rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] px-6 py-8 sm:px-9 sm:py-11 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-black">
+    <div className="w-full max-w-[450px] rounded-2xl bg-white border border-[#C8DAF5] px-6 py-8 sm:px-9 sm:py-11 shadow-[0_18px_45px_rgba(11,59,140,0.10)] text-black">
       <h1 className="text-[28px] sm:text-[32px] font-bold text-center text-black mb-2">
         {authMode === 'login' ? 'Login' : 'Reset Password'}
       </h1>
@@ -312,11 +312,10 @@ export default function LoginCard({
           type="button"
           aria-pressed={role === 'employee'}
           onClick={() => handleRoleSwitch('employee')}
-          className={`flex items-center justify-center gap-2 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
-            role === 'employee'
-              ? 'bg-[#0B3B8C] text-white shadow-sm'
-              : 'bg-[#F1F5F9] text-black hover:bg-slate-200'
-          }`}
+          className={`flex items-center justify-center gap-2 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${role === 'employee'
+            ? 'bg-[#0B3B8C] text-white shadow-sm'
+            : 'bg-[#F1F5F9] text-black hover:bg-slate-200'
+            }`}
         >
           <svg
             className="w-4 h-4"
@@ -333,11 +332,10 @@ export default function LoginCard({
           type="button"
           aria-pressed={role === 'employer'}
           onClick={() => handleRoleSwitch('employer')}
-          className={`flex items-center justify-center gap-2 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
-            role === 'employer'
-              ? 'bg-[#0B3B8C] text-white shadow-sm'
-              : 'bg-[#F1F5F9] text-black hover:bg-slate-200'
-          }`}
+          className={`flex items-center justify-center gap-2 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${role === 'employer'
+            ? 'bg-[#0B3B8C] text-white shadow-sm'
+            : 'bg-[#F1F5F9] text-black hover:bg-slate-200'
+            }`}
         >
           <svg
             className="w-4 h-4"

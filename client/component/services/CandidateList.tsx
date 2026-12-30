@@ -115,7 +115,7 @@ export default function CandidateList({
       <div
         role="tabpanel"
         aria-label="Candidate List"
-        className="w-full rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] p-4 sm:p-7 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-[#1E293B]"
+        className="w-full rounded-2xl bg-white border border-[#C8DAF5] p-4 sm:p-7 shadow-[0_18px_45px_rgba(11,59,140,0.10)] text-[#1E293B]"
       >
         <form
           onSubmit={handleCandidateSearch}

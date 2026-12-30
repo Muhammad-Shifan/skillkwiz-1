@@ -2,8 +2,17 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  clearAuthSession,
+  getAuthSession,
+  saveAuthSession,
+  savePendingRegistration,
+  splitFullName,
+} from '@/lib/authSession';
 
 export default function AuthSection() {
+  const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [role, setRole] = useState<'employee' | 'employer'>('employee');
 
@@ -18,15 +27,10 @@ export default function AuthSection() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [authError, setAuthError] = useState('');
-  const [successModal, setSuccessModal] = useState<{
-    title: string;
-    message: string;
-  } | null>(null);
 
   const clearMessages = () => {
     setErrors({});
     setAuthError('');
-    setSuccessModal(null);
     setShowPassword(false);
     setShowConfirmPassword(false);
   };
@@ -59,10 +63,29 @@ export default function AuthSection() {
         setAuthError('Please enter a valid email address.');
         return;
       }
-      setSuccessModal({
-        title: 'Welcome Back!',
-        message: 'Signed in successfully! Welcome back to SkillKwiz.',
-      });
+
+      const normalizedEmail = email.trim();
+      const existingSession = getAuthSession();
+
+      if (
+        existingSession &&
+        existingSession.email.toLowerCase() === normalizedEmail.toLowerCase()
+      ) {
+        saveAuthSession(existingSession);
+      } else {
+        saveAuthSession({
+          role: 'employee',
+          fullName: '',
+          firstName: '',
+          lastName: '',
+          email: normalizedEmail,
+          phone: '',
+          profileCompleted: false,
+          authSource: 'home',
+        });
+      }
+
+      router.push('/services');
       return;
     }
 
@@ -103,10 +126,21 @@ export default function AuthSection() {
       return;
     }
 
-    setSuccessModal({
-      title: 'Account Created!',
-      message: 'Account created successfully! Welcome to SkillKwiz.',
+    const { firstName, lastName } = splitFullName(fullName);
+
+    clearAuthSession();
+    savePendingRegistration({
+      role,
+      firstName,
+      lastName,
+      companyName: role === 'employer' ? companyName.trim() : '',
+      email: email.trim(),
+      phone: digitsOnly,
+      password,
+      confirmPassword,
     });
+
+    router.push('/services');
   };
 
   return (
@@ -534,53 +568,6 @@ export default function AuthSection() {
           </p>
         </div>
       </div>
-
-      {successModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-md p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="home-auth-success-title"
-          onClick={() => setSuccessModal(null)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-md px-8 py-9 text-center border border-[#E2E8F0]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-[#EDF3FC] border border-[#C8DAF5] flex items-center justify-center">
-              <svg
-                className="w-6 h-6 text-[#0B3B8C]"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </div>
-            <h3
-              id="home-auth-success-title"
-              className="text-xl sm:text-2xl font-bold text-black mb-2"
-            >
-              {successModal.title}
-            </h3>
-            <p className="text-sm text-[#475569] leading-relaxed mb-6">
-              {successModal.message}
-            </p>
-            <button
-              type="button"
-              onClick={() => setSuccessModal(null)}
-              className="px-8 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
-            >
-              Continue
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

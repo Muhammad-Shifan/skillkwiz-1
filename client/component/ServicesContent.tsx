@@ -15,12 +15,22 @@ import {
   ZIP_CODES,
 } from '@/component/services/constants';
 import type { ServiceStep, UserRole } from '@/component/services/types';
+import {
+  clearAuthSession,
+  clearPendingRegistration,
+  getAuthSession,
+  getPendingRegistration,
+  saveAuthSession,
+  type SkillKwizUser,
+} from '@/lib/authSession';
 
 export default function ServicesContent() {
   const [step, setStep] = useState<ServiceStep>('login');
   const [role, setRole] = useState<UserRole>('employee');
   const [loginResetTrigger, setLoginResetTrigger] = useState(0);
   const [cameFromRegistration, setCameFromRegistration] = useState(false);
+  const [isPrefilledFromHome, setIsPrefilledFromHome] = useState(false);
+  const [activeSessionUser, setActiveSessionUser] = useState<SkillKwizUser | null>(null);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -28,39 +38,45 @@ export default function ServicesContent() {
   const [regEmail, setRegEmail] = useState('');
 
   useEffect(() => {
-    try {
-      const raw = window.sessionStorage.getItem('skillkwiz_services_session');
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as {
-        step?: ServiceStep;
-        role?: UserRole;
-        regEmail?: string;
-      };
-      if (
-        (parsed.step === 'schedule' || parsed.step === 'employerDashboard') &&
-        (parsed.role === 'employee' || parsed.role === 'employer')
-      ) {
-        setRole(parsed.role);
-        setStep(parsed.step);
-        if (parsed.regEmail) setRegEmail(parsed.regEmail);
-      }
-    } catch {
-      // ignore invalid session storage
+    const pendingDraft = getPendingRegistration();
+    if (pendingDraft) {
+      setRole(pendingDraft.role);
+      setFirstName(pendingDraft.firstName);
+      setLastName(pendingDraft.lastName);
+      setCompanyName(pendingDraft.companyName);
+      setRegEmail(pendingDraft.email);
+      setPhone(pendingDraft.phone);
+      setRegPassword(pendingDraft.password);
+      setRegConfirmPassword(pendingDraft.confirmPassword);
+      setIsPrefilledFromHome(true);
+      setCameFromRegistration(true);
+      setStep('register');
+      return;
+    }
+
+    const session = getAuthSession();
+    if (!session) return;
+
+    setActiveSessionUser(session);
+    setRole(session.role);
+    setFirstName(session.firstName);
+    setLastName(session.lastName);
+    setCompanyName(session.companyName ?? '');
+    setRegEmail(session.email);
+    setPhone(session.phone);
+    setDepartment(session.department ?? '');
+    if (session.authorizedToPay === 'Yes') {
+      setAuthorizedToPay('yes');
+    } else if (session.authorizedToPay === 'No') {
+      setAuthorizedToPay('no');
+    }
+
+    if (session.role === 'employer') {
+      setStep('employerDashboard');
+    } else {
+      setStep('schedule');
     }
   }, []);
-
-  useEffect(() => {
-    try {
-      if (step === 'schedule' || step === 'employerDashboard') {
-        window.sessionStorage.setItem(
-          'skillkwiz_services_session',
-          JSON.stringify({ step, role, regEmail })
-        );
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, [step, role, regEmail]);
   const [phone, setPhone] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
@@ -431,11 +447,43 @@ export default function ServicesContent() {
     setRegErrors(errors);
 
     if (Object.keys(errors).length === 0) {
+      const trimmedFirst = firstName.trim();
+      const trimmedLast = lastName.trim();
+      const registeredUser: SkillKwizUser = {
+        role,
+        fullName: `${trimmedFirst} ${trimmedLast}`.trim(),
+        firstName: trimmedFirst,
+        lastName: trimmedLast,
+        email: regEmail.trim(),
+        phone: phone.trim(),
+        companyName: role === 'employer' ? companyName.trim() : undefined,
+        department: role === 'employer' ? department : undefined,
+        authorizedToPay:
+          role === 'employer'
+            ? authorizedToPay === 'yes'
+              ? 'Yes'
+              : authorizedToPay === 'no'
+                ? 'No'
+                : ''
+            : undefined,
+        resumeName: role === 'employee' ? resumeFile?.name : undefined,
+        photoName: role === 'employer' ? photoFile?.name : undefined,
+        emailVerified: emailOtpVerified,
+        phoneVerified: phoneOtpVerified,
+        profileCompleted: true,
+        authSource: 'services',
+      };
+      clearPendingRegistration();
+      setIsPrefilledFromHome(false);
+      saveAuthSession(registeredUser);
+      setActiveSessionUser(registeredUser);
       setShowRegistrationSuccess(true);
     }
   };
 
   const handleRegisterReset = () => {
+    clearPendingRegistration();
+    setIsPrefilledFromHome(false);
     setFirstName('');
     setLastName('');
     setCompanyName('');
@@ -466,11 +514,10 @@ export default function ServicesContent() {
   };
 
   const handleSwitchRoleLogin = (targetRole: UserRole) => {
-    try {
-      window.sessionStorage.removeItem('skillkwiz_services_session');
-    } catch {
-      // ignore storage errors
-    }
+    clearPendingRegistration();
+    setIsPrefilledFromHome(false);
+    clearAuthSession();
+    setActiveSessionUser(null);
     handleRegisterReset();
     setFirstName('');
     setLastName('');
@@ -579,7 +626,34 @@ export default function ServicesContent() {
             resetTrigger={loginResetTrigger}
             onRoleChange={handleRoleChange}
             onLoginSuccess={(email) => {
-              setRegEmail(email);
+              const existing = getAuthSession();
+              if (
+                existing &&
+                existing.role === role &&
+                existing.email.toLowerCase() === email.toLowerCase()
+              ) {
+                setActiveSessionUser(existing);
+                setFirstName(existing.firstName);
+                setLastName(existing.lastName);
+                setCompanyName(existing.companyName ?? '');
+                setRegEmail(existing.email);
+                setPhone(existing.phone);
+                setDepartment(existing.department ?? '');
+              } else {
+                const loggedInUser: SkillKwizUser = {
+                  role,
+                  fullName: '',
+                  firstName: '',
+                  lastName: '',
+                  email,
+                  phone: '',
+                  profileCompleted: true,
+                  authSource: 'services',
+                };
+                saveAuthSession(loggedInUser);
+                setActiveSessionUser(loggedInUser);
+                setRegEmail(email);
+              }
               setCameFromRegistration(false);
               setStep(role === 'employer' ? 'employerDashboard' : 'schedule');
               scrollToTop();
@@ -593,7 +667,7 @@ export default function ServicesContent() {
         )}
 
         {step === 'register' && (
-          <div className="w-full max-w-[820px] rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] p-5 sm:p-10 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-[#1E293B]">
+          <div className="w-full max-w-[820px] rounded-2xl bg-white border border-[#C8DAF5] p-5 sm:p-10 shadow-[0_18px_45px_rgba(11,59,140,0.10)] text-[#1E293B]">
             <div className="flex justify-end mb-4">
               <button
                 type="button"
@@ -610,11 +684,21 @@ export default function ServicesContent() {
               </button>
             </div>
 
-            <h1 className="text-2xl sm:text-[28px] font-bold text-center text-black mb-7">
+            <h1
+              className={`text-2xl sm:text-[28px] font-bold text-center text-black ${
+                isPrefilledFromHome ? 'mb-3' : 'mb-7'
+              }`}
+            >
               {role === 'employee'
                 ? 'Employee Registration'
                 : 'Employer Registration'}
             </h1>
+
+            {isPrefilledFromHome && (
+              <div className="bg-[#EDF3FC] border border-[#BFDBFE] rounded-lg px-3.5 py-2 text-xs sm:text-sm text-[#0B3B8C] text-center mb-6">
+                Your details from Sign Up are pre-filled. Complete verification and remaining fields to finish registration.
+              </div>
+            )}
 
             <form onSubmit={handleRegisterSubmit} noValidate className="space-y-5">
               <div>
@@ -713,10 +797,10 @@ export default function ServicesContent() {
                     {emailOtpSending
                       ? 'Sending...'
                       : emailOtpVerified
-                      ? 'Verified'
-                      : emailOtpSent
-                      ? 'OTP Sent'
-                      : 'Get OTP'}
+                        ? 'Verified'
+                        : emailOtpSent
+                          ? 'OTP Sent'
+                          : 'Get OTP'}
                   </button>
                 </div>
                 {emailOtpSent && (
@@ -775,10 +859,10 @@ export default function ServicesContent() {
                     {phoneOtpSending
                       ? 'Sending...'
                       : phoneOtpVerified
-                      ? 'Verified'
-                      : phoneOtpSent
-                      ? 'OTP Sent'
-                      : 'Get OTP'}
+                        ? 'Verified'
+                        : phoneOtpSent
+                          ? 'OTP Sent'
+                          : 'Get OTP'}
                   </button>
                 </div>
                 {phoneOtpSent && (
@@ -1129,9 +1213,32 @@ export default function ServicesContent() {
               firstName,
               lastName,
               companyName,
+              email: regEmail,
               department,
               phone,
+              authorizedToPay:
+                authorizedToPay === 'yes'
+                  ? 'Yes'
+                  : authorizedToPay === 'no'
+                    ? 'No'
+                    : activeSessionUser?.authorizedToPay ?? '',
+              photoName: photoFile?.name ?? activeSessionUser?.photoName ?? '',
               photoPreviewUrl,
+            }}
+            profileCompleted={activeSessionUser?.profileCompleted ?? true}
+            onProfileCompleted={(updated) => {
+              setActiveSessionUser(updated);
+              setFirstName(updated.firstName);
+              setLastName(updated.lastName);
+              setCompanyName(updated.companyName ?? '');
+              setRegEmail(updated.email);
+              setPhone(updated.phone);
+              setDepartment(updated.department ?? '');
+              if (updated.authorizedToPay === 'Yes') {
+                setAuthorizedToPay('yes');
+              } else if (updated.authorizedToPay === 'No') {
+                setAuthorizedToPay('no');
+              }
             }}
             onSwitchToEmployeeLogin={() => handleSwitchRoleLogin('employee')}
           />
@@ -1160,7 +1267,7 @@ export default function ServicesContent() {
               </button>
             </div>
 
-            <div className="w-full rounded-2xl bg-white border-2 border-[#0B3B8C]/85 ring-4 ring-[#0B3B8C]/[0.06] p-5 sm:p-10 shadow-[0_12px_32px_rgba(11,59,140,0.12)] text-black">
+            <div className="w-full rounded-2xl bg-white border border-[#C8DAF5] p-5 sm:p-10 shadow-[0_18px_45px_rgba(11,59,140,0.10)] text-black">
               <h1 className="text-2xl sm:text-[28px] font-bold text-center text-black mb-1.5">
                 Schedule Assessment
               </h1>
@@ -1183,16 +1290,14 @@ export default function ServicesContent() {
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => setSelectedEmployer(company)}
-                      className={`py-3.5 px-4 rounded-md flex items-center justify-center gap-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer border ${
-                        isSelected
-                          ? 'bg-[#EDF3FC] border-[#0B3B8C] text-[#0B3B8C] font-semibold'
-                          : 'bg-[#F6F9FE] border-[#E2E8F0] text-black hover:border-[#0B3B8C]'
-                      }`}
+                      className={`py-3.5 px-4 rounded-md flex items-center justify-center gap-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer border ${isSelected
+                        ? 'bg-[#EDF3FC] border-[#0B3B8C] text-[#0B3B8C] font-semibold'
+                        : 'bg-[#F6F9FE] border-[#E2E8F0] text-black hover:border-[#0B3B8C]'
+                        }`}
                     >
                       <span
-                        className={`w-2.5 h-2.5 rounded-full ${
-                          isSelected ? 'bg-[#0B3B8C]' : 'bg-slate-300'
-                        }`}
+                        className={`w-2.5 h-2.5 rounded-full ${isSelected ? 'bg-[#0B3B8C]' : 'bg-slate-300'
+                          }`}
                       />
                       <span>{company}</span>
                     </button>
