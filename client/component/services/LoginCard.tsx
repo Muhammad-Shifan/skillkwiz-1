@@ -1,16 +1,13 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  maskEmail,
-  requestPasswordOtp,
   resetPassword,
-  verifyPasswordOtp,
+  validateRecoveryEmail,
   type AuthMode,
 } from '@/component/services/authRecovery';
 import { EMAIL_REGEX } from '@/component/services/constants';
 import type { UserRole } from '@/component/services/types';
-import { sendPasswordChangedMail } from '@/lib/mailApi';
 
 interface LoginCardProps {
   role: UserRole;
@@ -20,17 +17,6 @@ interface LoginCardProps {
   onLoginSuccess: (email: string) => void;
   onGoToSignUp: () => void;
 }
-
-const ALLOWED_OTP_CONTROL_KEYS = new Set([
-  'Backspace',
-  'Delete',
-  'Tab',
-  'Escape',
-  'ArrowLeft',
-  'ArrowRight',
-  'Home',
-  'End',
-]);
 
 function EyeIcon() {
   return (
@@ -64,33 +50,21 @@ export default function LoginCard({
   const [loginError, setLoginError] = useState('');
 
   const [recoveryEmail, setRecoveryEmail] = useState('');
-  const [recoveryOtp, setRecoveryOtp] = useState('');
-  const [previewMode, setPreviewMode] = useState(false);
-  const [previewOtp, setPreviewOtp] = useState<string | null>(null);
-  const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [recoveryError, setRecoveryError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [otpCooldown, setOtpCooldown] = useState(0);
-
-  const otpInputRef = useRef<HTMLInputElement | null>(null);
 
   const clearRecoveryState = () => {
     setRecoveryEmail('');
-    setRecoveryOtp('');
-    setPreviewMode(false);
-    setPreviewOtp(null);
-    setResetToken('');
     setNewPassword('');
     setConfirmNewPassword('');
     setShowNewPassword(false);
     setShowConfirmPassword(false);
     setRecoveryError('');
     setIsSubmitting(false);
-    setOtpCooldown(0);
   };
 
   useEffect(() => {
@@ -110,18 +84,6 @@ export default function LoginCard({
     clearRecoveryState();
     setAuthMode('login');
   }, [resetTrigger]);
-
-  useEffect(() => {
-    if (otpCooldown <= 0) return;
-    const timer = setTimeout(() => setOtpCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [otpCooldown]);
-
-  useEffect(() => {
-    if (authMode === 'forgot-otp') {
-      otpInputRef.current?.focus();
-    }
-  }, [authMode]);
 
   useEffect(() => {
     if (authMode === 'login') return;
@@ -174,89 +136,20 @@ export default function LoginCard({
     setAuthMode('forgot-email');
   };
 
-  const handleRequestOtp = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (isSubmitting) return;
-
+  const handleContinueRecovery = (e: React.FormEvent) => {
+    e.preventDefault();
     setRecoveryError('');
-    if (!recoveryEmail.trim() || !EMAIL_REGEX.test(recoveryEmail.trim())) {
-      setRecoveryError('Please enter a valid email address.');
-      return;
-    }
 
-    setIsSubmitting(true);
-    const result = await requestPasswordOtp({
+    const result = validateRecoveryEmail({
       email: recoveryEmail,
       role,
     });
-    setIsSubmitting(false);
 
     if (!result.ok) {
-      setRecoveryError(result.message || 'Unable to send OTP.');
+      setRecoveryError(result.message || 'Please enter a valid email address.');
       return;
     }
 
-    setRecoveryOtp('');
-    setPreviewMode(Boolean(result.previewMode));
-    setPreviewOtp(result.previewOtp ?? null);
-    setOtpCooldown(60);
-    setAuthMode('forgot-otp');
-  };
-
-  const handleOtpKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (
-      e.ctrlKey ||
-      e.metaKey ||
-      e.altKey ||
-      ALLOWED_OTP_CONTROL_KEYS.has(e.key)
-    ) {
-      return;
-    }
-    if (e.key === 'Enter') {
-      return;
-    }
-    if (!/^[0-9]$/.test(e.key)) {
-      e.preventDefault();
-    }
-  };
-
-  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const digitsOnly = e.clipboardData
-      .getData('text')
-      .replace(/\D/g, '')
-      .slice(0, 6);
-    e.preventDefault();
-    if (digitsOnly) {
-      setRecoveryOtp(digitsOnly);
-      setRecoveryError('');
-    }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    setRecoveryError('');
-    if (!/^\d{6}$/.test(recoveryOtp)) {
-      setRecoveryError('Please enter a valid 6-digit OTP.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    const result = await verifyPasswordOtp({
-      email: recoveryEmail,
-      role,
-      otp: recoveryOtp,
-      expectedOtp: previewOtp ?? undefined,
-    });
-    setIsSubmitting(false);
-
-    if (!result.ok || !result.resetToken) {
-      setRecoveryError(result.message || 'Invalid OTP.');
-      return;
-    }
-
-    setResetToken(result.resetToken);
     setAuthMode('forgot-reset');
   };
 
@@ -281,7 +174,6 @@ export default function LoginCard({
     const result = await resetPassword({
       email: recoveryEmail,
       role,
-      resetToken,
       newPassword,
     });
     setIsSubmitting(false);
@@ -290,12 +182,6 @@ export default function LoginCard({
       setRecoveryError(result.message || 'Unable to reset password.');
       return;
     }
-
-    const trimmedEmail = recoveryEmail.trim();
-    void sendPasswordChangedMail({
-      email: trimmedEmail,
-      name: trimmedEmail.split('@')[0],
-    });
 
     setAuthMode('forgot-success');
   };
@@ -314,8 +200,7 @@ export default function LoginCard({
       <p className="text-sm text-[#64748B] text-center mb-8">
         {authMode === 'login' && 'Sign in to access your account'}
         {authMode === 'forgot-email' &&
-          'Enter your registered email to receive an OTP'}
-        {authMode === 'forgot-otp' && 'Verify the 6-digit OTP sent to your email'}
+          'Enter your registered email to reset your password'}
         {authMode === 'forgot-reset' && 'Create a new password for your account'}
         {authMode === 'forgot-success' && 'Your password has been updated'}
       </p>
@@ -483,7 +368,7 @@ export default function LoginCard({
       )}
 
       {authMode === 'forgot-email' && (
-        <form onSubmit={handleRequestOtp} noValidate className="space-y-5">
+        <form onSubmit={handleContinueRecovery} noValidate className="space-y-5">
           {recoveryError && (
             <div
               role="alert"
@@ -516,7 +401,7 @@ export default function LoginCard({
           </div>
 
           <button type="submit" disabled={isSubmitting} className={primaryBtnClass}>
-            {isSubmitting ? 'Sending OTP...' : 'Send OTP'}
+            Continue
           </button>
 
           <div className="text-center pt-1">
@@ -526,106 +411,6 @@ export default function LoginCard({
               className="text-xs sm:text-sm font-medium text-[#0B3B8C] hover:text-[#1565C0] hover:underline transition-colors duration-200 cursor-pointer"
             >
               Back to Login
-            </button>
-          </div>
-        </form>
-      )}
-
-      {authMode === 'forgot-otp' && (
-        <form onSubmit={handleVerifyOtp} noValidate className="space-y-5">
-          <div
-            role="status"
-            aria-live="polite"
-            className="px-3.5 py-2.5 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] text-xs sm:text-sm text-[#1E293B]"
-          >
-            OTP sent to <span className="font-semibold">{maskEmail(recoveryEmail)}</span>
-          </div>
-
-          {previewMode && previewOtp && (
-            <div
-              aria-live="polite"
-              className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-md bg-[#EDF3FC] border border-[#C8DAF5] text-xs text-[#1E293B]"
-            >
-              <span>
-                Preview OTP:{' '}
-                <strong className="font-mono tracking-wider text-[#0B3B8C]">
-                  {previewOtp}
-                </strong>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setRecoveryOtp(previewOtp);
-                  setRecoveryError('');
-                }}
-                className="px-2.5 py-1 rounded bg-[#F73C5C] text-white font-semibold transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer"
-              >
-                Fill OTP
-              </button>
-            </div>
-          )}
-
-          {recoveryError && (
-            <div
-              role="alert"
-              aria-live="polite"
-              className="px-3.5 py-2.5 rounded-md bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
-            >
-              {recoveryError}
-            </div>
-          )}
-
-          <div>
-            <label
-              htmlFor="recovery-otp"
-              className="block text-sm font-semibold text-black mb-2"
-            >
-              6-Digit OTP
-            </label>
-            <input
-              ref={otpInputRef}
-              id="recovery-otp"
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              autoComplete="one-time-code"
-              maxLength={6}
-              placeholder="Enter 6-digit OTP"
-              aria-label="6-Digit OTP"
-              value={recoveryOtp}
-              onKeyDown={handleOtpKeyDown}
-              onPaste={handleOtpPaste}
-              onChange={(e) => {
-                setRecoveryOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
-                setRecoveryError('');
-              }}
-              className={`${inputClass} tracking-widest`}
-            />
-          </div>
-
-          <button type="submit" disabled={isSubmitting} className={primaryBtnClass}>
-            {isSubmitting ? 'Verifying...' : 'Verify OTP'}
-          </button>
-
-          <div className="flex items-center justify-between text-xs sm:text-sm pt-1">
-            <button
-              type="button"
-              disabled={otpCooldown > 0 || isSubmitting}
-              onClick={() => handleRequestOtp()}
-              className="text-[#0B3B8C] hover:text-[#1565C0] hover:underline disabled:text-slate-400 disabled:no-underline transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed"
-            >
-              {otpCooldown > 0 ? `Resend OTP (${otpCooldown}s)` : 'Resend OTP'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRecoveryOtp('');
-                setRecoveryError('');
-                setAuthMode('forgot-email');
-              }}
-              className="text-slate-600 hover:text-black hover:underline transition-colors duration-200 cursor-pointer"
-            >
-              Change Email
             </button>
           </div>
         </form>

@@ -10,6 +10,7 @@ import {
   savePendingRegistration,
   splitFullName,
 } from '@/lib/authSession';
+import { sendSignupConfirmationMail } from '@/lib/mailApi';
 
 export default function AuthSection() {
   const router = useRouter();
@@ -27,6 +28,7 @@ export default function AuthSection() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [authError, setAuthError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const clearMessages = () => {
     setErrors({});
@@ -48,8 +50,9 @@ export default function AuthSection() {
     clearMessages();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     clearMessages();
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -127,6 +130,16 @@ export default function AuthSection() {
     }
 
     const { firstName, lastName } = splitFullName(fullName);
+
+    setIsSubmitting(true);
+    await sendSignupConfirmationMail({
+      name: fullName.trim(),
+      email: email.trim(),
+      role,
+      companyName: role === 'employer' ? companyName.trim() : undefined,
+      phone: digitsOnly,
+    });
+    setIsSubmitting(false);
 
     clearAuthSession();
     savePendingRegistration({
@@ -508,9 +521,14 @@ export default function AuthSection() {
 
             <button
               type="submit"
-              className="w-full bg-[#F73C5C] text-white font-semibold py-3 rounded-md transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer mt-1.5 text-[15px]"
+              disabled={isSubmitting}
+              className="w-full bg-[#F73C5C] disabled:opacity-60 text-white font-semibold py-3 rounded-md transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed mt-1.5 text-[15px]"
             >
-              {mode === 'signin' ? 'Sign In' : 'Sign Up'}
+              {mode === 'signin'
+                ? 'Sign In'
+                : isSubmitting
+                  ? 'Signing Up...'
+                  : 'Sign Up'}
             </button>
           </form>
 

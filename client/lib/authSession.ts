@@ -29,6 +29,9 @@ export interface PendingRegistrationDraft {
 
 const AUTH_SESSION_STORAGE_KEY = 'skillkwiz_services_session';
 const PENDING_SIGNUP_STORAGE_KEY = 'skillkwiz_pending_signup';
+const USER_EMAIL_STORAGE_KEY = 'skillkwiz_user_email';
+const USER_NAME_STORAGE_KEY = 'skillkwiz_user_name';
+const USER_ROLE_STORAGE_KEY = 'skillkwiz_user_role';
 
 export function splitFullName(fullName: string): {
   firstName: string;
@@ -57,6 +60,9 @@ export function saveAuthSession(user: SkillKwizUser): void {
       AUTH_SESSION_STORAGE_KEY,
       JSON.stringify(user)
     );
+    window.sessionStorage.setItem(USER_EMAIL_STORAGE_KEY, user.email || '');
+    window.sessionStorage.setItem(USER_NAME_STORAGE_KEY, user.fullName || '');
+    window.sessionStorage.setItem(USER_ROLE_STORAGE_KEY, user.role || '');
   } catch {
     // Ignore storage quota or access errors
   }
@@ -161,8 +167,48 @@ export function clearAuthSession(): void {
   if (typeof window === 'undefined') return;
   try {
     window.sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+    window.sessionStorage.removeItem(USER_EMAIL_STORAGE_KEY);
+    window.sessionStorage.removeItem(USER_NAME_STORAGE_KEY);
+    window.sessionStorage.removeItem(USER_ROLE_STORAGE_KEY);
   } catch {
     // Ignore storage access errors
+  }
+}
+
+export function getStoredUserDetails(): {
+  email: string;
+  name: string;
+  role: 'employee' | 'employer' | '';
+} {
+  if (typeof window === 'undefined') {
+    return { email: '', name: '', role: '' };
+  }
+  try {
+    const email = window.sessionStorage.getItem(USER_EMAIL_STORAGE_KEY) || '';
+    const name = window.sessionStorage.getItem(USER_NAME_STORAGE_KEY) || '';
+    const rawRole = window.sessionStorage.getItem(USER_ROLE_STORAGE_KEY) || '';
+
+    let role: 'employee' | 'employer' | '' = '';
+    if (rawRole === 'employee' || rawRole === 'employer') {
+      role = rawRole;
+    }
+
+    if (email || name || role) {
+      return { email, name, role };
+    }
+
+    const session = getAuthSession();
+    if (session) {
+      return {
+        email: session.email || '',
+        name: session.fullName || '',
+        role: session.role,
+      };
+    }
+
+    return { email: '', name: '', role: '' };
+  } catch {
+    return { email: '', name: '', role: '' };
   }
 }
 

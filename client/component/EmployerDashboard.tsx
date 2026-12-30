@@ -16,7 +16,12 @@ import {
   JOB_FAMILIES,
   JOB_FAMILY_SKILLS_MAP,
 } from '@/component/services/constants';
-import { updateAuthSession, type SkillKwizUser } from '@/lib/authSession';
+import {
+  getStoredUserDetails,
+  updateAuthSession,
+  type SkillKwizUser,
+} from '@/lib/authSession';
+import { sendEmployerAssessmentRequestMail } from '@/lib/mailApi';
 import type {
   Candidate,
   DashboardTab,
@@ -103,6 +108,8 @@ export default function EmployerDashboard({
   const [billingZip, setBillingZip] = useState('');
   const [authorizePayment, setAuthorizePayment] = useState(false);
   const [assessmentErrors, setAssessmentErrors] = useState<Record<string, string>>({});
+  const [isAssessmentSubmitting, setIsAssessmentSubmitting] = useState(false);
+  const [assessmentSubmitError, setAssessmentSubmitError] = useState('');
   const [showRequestSuccess, setShowRequestSuccess] = useState(false);
   const resumeInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -215,12 +222,42 @@ export default function EmployerDashboard({
     }
   };
 
+  const MAX_RESUME_SIZE_BYTES = 3 * 1024 * 1024;
+  const ALLOWED_RESUME_EXTENSIONS = ['.pdf', '.doc', '.docx'];
+
+  const validateResumeFile = (file: File): string | null => {
+    const lowerName = file.name.toLowerCase();
+    const hasAllowedExtension = ALLOWED_RESUME_EXTENSIONS.some((ext) =>
+      lowerName.endsWith(ext)
+    );
+    if (!hasAllowedExtension) {
+      return 'Only PDF, DOC, and DOCX resume files are allowed.';
+    }
+    if (file.size > MAX_RESUME_SIZE_BYTES) {
+      return 'Resume file must be 3 MB or smaller.';
+    }
+    return null;
+  };
+
   const handleCandResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
-    if (file) {
-      setCandResume(file);
-      clearAssessmentError('candResume');
+    if (!file) return;
+
+    const validationError = validateResumeFile(file);
+    if (validationError) {
+      setCandResume(null);
+      if (resumeInputRef.current) {
+        resumeInputRef.current.value = '';
+      }
+      setAssessmentErrors((prev) => ({
+        ...prev,
+        candResume: validationError,
+      }));
+      return;
     }
+
+    setCandResume(file);
+    clearAssessmentError('candResume');
   };
 
   const handleRemoveCandResume = () => {
@@ -309,13 +346,17 @@ export default function EmployerDashboard({
     setBillingZip('');
     setAuthorizePayment(false);
     setAssessmentErrors({});
+    setAssessmentSubmitError('');
     if (resumeInputRef.current) {
       resumeInputRef.current.value = '';
     }
   };
 
-  const handleAssessmentSubmit = (e: React.FormEvent) => {
+  const handleAssessmentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAssessmentSubmitting) return;
+
+    setAssessmentSubmitError('');
     const errors: Record<string, string> = {};
 
     if (!candFirstName.trim()) {
@@ -332,6 +373,11 @@ export default function EmployerDashboard({
     }
     if (!candResume) {
       errors.candResume = 'Please upload candidate resume.';
+    } else {
+      const resumeError = validateResumeFile(candResume);
+      if (resumeError) {
+        errors.candResume = resumeError;
+      }
     }
     if (!cardholderName.trim()) {
       errors.cardholderName = 'Cardholder Name is required.';
@@ -359,6 +405,40 @@ export default function EmployerDashboard({
 
     if (Object.keys(errors).length === 0) {
       const fullName = `${candFirstName.trim()} ${candLastName.trim()}`;
+      const storedUser = getStoredUserDetails();
+      const employerEmail = storedUser.email || profile.email.trim();
+      const employerName =
+        storedUser.name || profile.name.trim() || profile.company.trim();
+
+      if (!employerEmail) {
+        console.warn(
+          'Employer Assessment Request: No stored employer email found; proceeding without employer confirmation email.'
+        );
+      }
+
+      setIsAssessmentSubmitting(true);
+      const result = await sendEmployerAssessmentRequestMail({
+        candidateName: fullName,
+        candidateEmail: candEmail.trim(),
+        candidatePhone: candPhone.trim(),
+        idType: candIdType,
+        resumeName: candResume?.name,
+        resumeFile: candResume,
+        jobFamily,
+        skillsFamily,
+        selectedSkills,
+        employerName,
+        employerEmail,
+      });
+      setIsAssessmentSubmitting(false);
+
+      if (!result.success) {
+        setAssessmentSubmitError(
+          result.message || 'Failed to submit assessment request. Please try again.'
+        );
+        return;
+      }
+
       const newCandidate: Candidate = {
         id: Date.now(),
         name: fullName,
@@ -1354,12 +1434,23 @@ export default function EmployerDashboard({
               )}
             </div>
 
+            {assessmentSubmitError && (
+              <div
+                role="alert"
+                aria-live="polite"
+                className="px-4 py-3 rounded-md bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
+              >
+                {assessmentSubmitError}
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <button
                 type="submit"
-                className="px-9 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
+                disabled={isAssessmentSubmitting}
+                className="px-9 py-2.5 rounded-md bg-[#F73C5C] disabled:opacity-60 text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed shadow-md"
               >
-                Submit
+                {isAssessmentSubmitting ? 'Submitting...' : 'Submit'}
               </button>
               <button
                 type="button"

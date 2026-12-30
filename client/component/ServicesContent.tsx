@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import EmployerDashboard from '@/component/EmployerDashboard';
 import LoginCard from '@/component/services/LoginCard';
-import OtpInputRow from '@/component/services/OtpInputRow';
 import SuccessModal from '@/component/services/SuccessModal';
 import { scrollToTop } from '@/component/services/scrollToTop';
 import {
@@ -20,11 +19,14 @@ import {
   clearPendingRegistration,
   getAuthSession,
   getPendingRegistration,
+  getStoredUserDetails,
   saveAuthSession,
   type SkillKwizUser,
 } from '@/lib/authSession';
-import { sendEmailOtp, verifyEmailOtp } from '@/lib/otpApi';
-import { sendWelcomeMail } from '@/lib/mailApi';
+import {
+  sendScheduleAssessmentMail,
+  sendSignupConfirmationMail,
+} from '@/lib/mailApi';
 
 export default function ServicesContent({
   initialView,
@@ -108,29 +110,7 @@ export default function ServicesContent({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [regErrors, setRegErrors] = useState<Record<string, string>>({});
-  const [emailOtpSent, setEmailOtpSent] = useState(false);
-  const [emailOtp, setEmailOtp] = useState('');
-  const [emailOtpVerified, setEmailOtpVerified] = useState(false);
-  const [emailOtpError, setEmailOtpError] = useState('');
-  const [emailOtpStatus, setEmailOtpStatus] = useState('');
-  const [emailOtpSending, setEmailOtpSending] = useState(false);
-  const [emailOtpVerifying, setEmailOtpVerifying] = useState(false);
-  const [emailChallengeToken, setEmailChallengeToken] = useState<string | null>(null);
-  const [emailPreviewMode, setEmailPreviewMode] = useState(false);
-  const [emailPreviewOtp, setEmailPreviewOtp] = useState<string | null>(null);
-  const [emailCooldown, setEmailCooldown] = useState(0);
-
-  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
-  const [phoneOtp, setPhoneOtp] = useState('');
-  const [phoneOtpVerified, setPhoneOtpVerified] = useState(false);
-  const [phoneOtpError, setPhoneOtpError] = useState('');
-  const [phoneOtpStatus, setPhoneOtpStatus] = useState('');
-  const [phoneOtpSending, setPhoneOtpSending] = useState(false);
-  const [phoneOtpVerifying, setPhoneOtpVerifying] = useState(false);
-  const [phoneChallengeToken, setPhoneChallengeToken] = useState<string | null>(null);
-  const [phonePreviewMode, setPhonePreviewMode] = useState(false);
-  const [phonePreviewOtp, setPhonePreviewOtp] = useState<string | null>(null);
-  const [phoneCooldown, setPhoneCooldown] = useState(0);
+  const [isRegisterSubmitting, setIsRegisterSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -141,6 +121,8 @@ export default function ServicesContent({
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [scheduleErrors, setScheduleErrors] = useState<Record<string, string>>({});
+  const [isScheduleSubmitting, setIsScheduleSubmitting] = useState(false);
+  const [scheduleSubmitError, setScheduleSubmitError] = useState('');
   const [showRegistrationSuccess, setShowRegistrationSuccess] = useState(false);
   const [showThankYouModal, setShowThankYouModal] = useState(false);
 
@@ -155,18 +137,6 @@ export default function ServicesContent({
       }
     };
   }, [photoPreviewUrl]);
-
-  useEffect(() => {
-    if (emailCooldown <= 0) return;
-    const timer = setTimeout(() => setEmailCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [emailCooldown]);
-
-  useEffect(() => {
-    if (phoneCooldown <= 0) return;
-    const timer = setTimeout(() => setPhoneCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [phoneCooldown]);
 
   useEffect(() => {
     if (!showThankYouModal) return;
@@ -197,34 +167,6 @@ export default function ServicesContent({
     });
   };
 
-  const resetEmailOtpState = () => {
-    setEmailOtpSent(false);
-    setEmailOtp('');
-    setEmailOtpVerified(false);
-    setEmailOtpError('');
-    setEmailOtpStatus('');
-    setEmailOtpSending(false);
-    setEmailOtpVerifying(false);
-    setEmailChallengeToken(null);
-    setEmailPreviewMode(false);
-    setEmailPreviewOtp(null);
-    setEmailCooldown(0);
-  };
-
-  const resetPhoneOtpState = () => {
-    setPhoneOtpSent(false);
-    setPhoneOtp('');
-    setPhoneOtpVerified(false);
-    setPhoneOtpError('');
-    setPhoneOtpStatus('');
-    setPhoneOtpSending(false);
-    setPhoneOtpVerifying(false);
-    setPhoneChallengeToken(null);
-    setPhonePreviewMode(false);
-    setPhonePreviewOtp(null);
-    setPhoneCooldown(0);
-  };
-
   const handleRoleChange = (newRole: UserRole) => {
     setRole(newRole);
     setRegErrors({});
@@ -238,8 +180,6 @@ export default function ServicesContent({
     }
     setPhotoFile(null);
     setPhotoPreviewUrl(null);
-    resetEmailOtpState();
-    resetPhoneOtpState();
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -248,147 +188,10 @@ export default function ServicesContent({
     }
   };
 
-  const handleGetEmailOtp = async () => {
-    if (emailOtpSending) return;
-    if (!regEmail.trim() || !EMAIL_REGEX.test(regEmail.trim())) {
-      setRegErrors((prev) => ({
-        ...prev,
-        email: 'Please enter a valid email address to receive OTP.',
-      }));
-      return;
-    }
-    clearRegError('email');
-    setEmailOtpError('');
-    setEmailOtpSending(true);
-    try {
-      const result = await sendEmailOtp(regEmail.trim(), 'signup');
-      if (!result.success) {
-        setRegErrors((prev) => ({
-          ...prev,
-          email: result.message || 'Failed to send email OTP.',
-        }));
-        return;
-      }
-      setEmailOtpSent(true);
-      setEmailOtp('');
-      setEmailChallengeToken(null);
-      setEmailPreviewMode(false);
-      setEmailPreviewOtp(null);
-      setEmailOtpStatus(result.message || 'OTP sent to your email.');
-      setEmailCooldown(60);
-    } catch {
-      setRegErrors((prev) => ({
-        ...prev,
-        email: 'Network error while sending email OTP.',
-      }));
-    } finally {
-      setEmailOtpSending(false);
-    }
-  };
-
-  const handleVerifyEmailOtp = async () => {
-    if (emailOtpVerifying) return;
-    if (!/^\d{6}$/.test(emailOtp)) {
-      setEmailOtpError('Please enter a valid 6-digit OTP.');
-      return;
-    }
-    setEmailOtpError('');
-    setEmailOtpVerifying(true);
-    try {
-      const result = await verifyEmailOtp(regEmail.trim(), emailOtp, 'signup');
-      if (!result.success) {
-        setEmailOtpError(result.message || 'Invalid OTP. Please try again.');
-        return;
-      }
-      setEmailOtpVerified(true);
-      setEmailOtpStatus('');
-      clearRegError('email');
-    } catch {
-      setEmailOtpError('Network error while verifying email OTP.');
-    } finally {
-      setEmailOtpVerifying(false);
-    }
-  };
-
-  const handleGetPhoneOtp = async () => {
-    if (phoneOtpSending) return;
-    if (phone.replace(/\D/g, '').length < 10) {
-      setRegErrors((prev) => ({
-        ...prev,
-        phone: 'Please enter a valid 10-digit phone number to receive OTP.',
-      }));
-      return;
-    }
-    clearRegError('phone');
-    setPhoneOtpError('');
-    setPhoneOtpSending(true);
-    try {
-      const res = await fetch('/api/otp/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ channel: 'phone', target: phone.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setRegErrors((prev) => ({
-          ...prev,
-          phone: data.message || 'Failed to send phone OTP.',
-        }));
-        return;
-      }
-      setPhoneOtpSent(true);
-      setPhoneOtp('');
-      setPhoneChallengeToken(data.challengeToken ?? null);
-      setPhonePreviewMode(data.mode === 'preview');
-      setPhonePreviewOtp(data.previewOtp ?? null);
-      setPhoneOtpStatus(data.message || 'OTP sent to your phone.');
-      setPhoneCooldown(30);
-    } catch {
-      setRegErrors((prev) => ({
-        ...prev,
-        phone: 'Network error while sending phone OTP.',
-      }));
-    } finally {
-      setPhoneOtpSending(false);
-    }
-  };
-
-  const handleVerifyPhoneOtp = async () => {
-    if (phoneOtpVerifying) return;
-    if (!/^\d{6}$/.test(phoneOtp)) {
-      setPhoneOtpError('Please enter a valid 6-digit OTP.');
-      return;
-    }
-    setPhoneOtpError('');
-    setPhoneOtpVerifying(true);
-    try {
-      const res = await fetch('/api/otp/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          channel: 'phone',
-          target: phone.trim(),
-          otp: phoneOtp,
-          challengeToken: phoneChallengeToken,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.verified) {
-        setPhoneOtpError(data.message || 'Invalid OTP. Please try again.');
-        return;
-      }
-      setPhoneOtpVerified(true);
-      setPhoneOtpStatus('');
-      clearRegError('phone');
-    } catch {
-      setPhoneOtpError('Network error while verifying phone OTP.');
-    } finally {
-      setPhoneOtpVerifying(false);
-    }
-  };
-
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isRegisterSubmitting) return;
+
     const errors: Record<string, string> = {};
 
     if (!firstName.trim()) {
@@ -404,19 +207,11 @@ export default function ServicesContent({
       errors.email = 'Email is required.';
     } else if (!EMAIL_REGEX.test(regEmail.trim())) {
       errors.email = 'Please enter a valid email address.';
-    } else if (!emailOtpVerified) {
-      errors.email = emailOtpSent
-        ? 'Please verify your email OTP.'
-        : 'Please request and verify your email OTP.';
     }
     if (!phone.trim()) {
       errors.phone = 'Phone number is required.';
     } else if (phone.replace(/\D/g, '').length < 10) {
       errors.phone = 'Please enter a valid phone number.';
-    } else if (!phoneOtpVerified) {
-      errors.phone = phoneOtpSent
-        ? 'Please verify your phone OTP.'
-        : 'Please request and verify your phone OTP.';
     }
     if (!regPassword) {
       errors.password = 'Password is required.';
@@ -472,20 +267,24 @@ export default function ServicesContent({
             : undefined,
         resumeName: role === 'employee' ? resumeFile?.name : undefined,
         photoName: role === 'employer' ? photoFile?.name : undefined,
-        emailVerified: emailOtpVerified,
-        phoneVerified: phoneOtpVerified,
         profileCompleted: true,
         authSource: 'services',
       };
+      setIsRegisterSubmitting(true);
+      await sendSignupConfirmationMail({
+        email: registeredUser.email,
+        name: registeredUser.fullName,
+        role: registeredUser.role,
+        companyName: registeredUser.companyName,
+        phone: registeredUser.phone,
+        department: registeredUser.department,
+      });
+      setIsRegisterSubmitting(false);
+
       clearPendingRegistration();
       setIsPrefilledFromHome(false);
       saveAuthSession(registeredUser);
       setActiveSessionUser(registeredUser);
-      void sendWelcomeMail({
-        email: registeredUser.email,
-        name: registeredUser.fullName,
-        role: registeredUser.role,
-      });
       setShowRegistrationSuccess(true);
     }
   };
@@ -512,8 +311,6 @@ export default function ServicesContent({
     setPhotoFile(null);
     setPhotoPreviewUrl(null);
     setRegErrors({});
-    resetEmailOtpState();
-    resetPhoneOtpState();
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -582,8 +379,11 @@ export default function ServicesContent({
     }
   };
 
-  const handleScheduleSubmit = (e: React.FormEvent) => {
+  const handleScheduleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isScheduleSubmitting) return;
+
+    setScheduleSubmitError('');
     const errors: Record<string, string> = {};
 
     if (!country) {
@@ -605,6 +405,38 @@ export default function ServicesContent({
     setScheduleErrors(errors);
 
     if (Object.keys(errors).length === 0) {
+      const storedUser = getStoredUserDetails();
+      const candidateEmail = storedUser.email || regEmail.trim();
+      const candidateName =
+        storedUser.name || `${firstName.trim()} ${lastName.trim()}`.trim();
+
+      if (!candidateEmail) {
+        console.warn(
+          'Schedule Assessment: No stored candidate email found; proceeding without candidate confirmation email.'
+        );
+      }
+
+      setIsScheduleSubmitting(true);
+      const result = await sendScheduleAssessmentMail({
+        candidateName: candidateName || 'Not provided',
+        candidateEmail,
+        employer: selectedEmployer,
+        authorizedSkills: EMPLOYER_ASSESSMENTS[selectedEmployer] || 'Not provided',
+        country,
+        zipCode,
+        testingCentre: centre,
+        date,
+        time,
+      });
+      setIsScheduleSubmitting(false);
+
+      if (!result.success) {
+        setScheduleSubmitError(
+          result.message || 'Failed to schedule assessment. Please try again.'
+        );
+        return;
+      }
+
       setShowThankYouModal(true);
     }
   };
@@ -708,7 +540,7 @@ export default function ServicesContent({
 
             {isPrefilledFromHome && (
               <div className="bg-[#EDF3FC] border border-[#BFDBFE] rounded-lg px-3.5 py-2 text-xs sm:text-sm text-[#0B3B8C] text-center mb-6">
-                Your details from Sign Up are pre-filled. Complete verification and remaining fields to finish registration.
+                Your details from Sign Up are pre-filled. Complete the remaining fields to finish registration.
               </div>
             )}
 
@@ -786,56 +618,18 @@ export default function ServicesContent({
                 <label htmlFor="reg-email" className="block text-xs sm:text-sm font-medium text-black mb-2">
                   Email <span className="text-[#F73C5C]">*</span>
                 </label>
-                <div className="flex rounded-md overflow-hidden bg-[#F6F9FE] border border-[#CBD5E1] focus-within:border-[#0B3B8C] focus-within:ring-2 focus-within:ring-[#0B3B8C]/20 transition-colors">
-                  <input
-                    id="reg-email"
-                    type="email"
-                    placeholder="Enter Email"
-                    aria-label="Registration Email"
-                    value={regEmail}
-                    onChange={(e) => {
-                      setRegEmail(e.target.value);
-                      resetEmailOtpState();
-                      clearRegError('email');
-                    }}
-                    className="min-w-0 flex-1 px-4 py-3 bg-transparent text-black placeholder-[#64748B] text-xs sm:text-sm outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={emailOtpSending}
-                    onClick={handleGetEmailOtp}
-                    className="px-3.5 sm:px-4 bg-[#F73C5C] text-xs sm:text-sm font-semibold text-white disabled:opacity-60 transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
-                  >
-                    {emailOtpSending
-                      ? 'Sending...'
-                      : emailOtpVerified
-                        ? 'Verified'
-                        : emailOtpSent
-                          ? 'OTP Sent'
-                          : 'Get OTP'}
-                  </button>
-                </div>
-                {emailOtpSent && (
-                  <OtpInputRow
-                    id="reg-email-otp"
-                    label="Email OTP"
-                    value={emailOtp}
-                    isVerified={emailOtpVerified}
-                    isVerifying={emailOtpVerifying}
-                    isResending={emailOtpSending}
-                    cooldown={emailCooldown}
-                    statusMessage={emailOtpStatus}
-                    previewMode={emailPreviewMode}
-                    previewOtp={emailPreviewOtp}
-                    error={emailOtpError}
-                    onChange={(digits) => {
-                      setEmailOtp(digits);
-                      setEmailOtpError('');
-                    }}
-                    onVerify={handleVerifyEmailOtp}
-                    onResend={handleGetEmailOtp}
-                  />
-                )}
+                <input
+                  id="reg-email"
+                  type="email"
+                  placeholder="Enter Email"
+                  aria-label="Registration Email"
+                  value={regEmail}
+                  onChange={(e) => {
+                    setRegEmail(e.target.value);
+                    clearRegError('email');
+                  }}
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
+                />
                 {regErrors.email && (
                   <p role="alert" className="text-xs text-red-600 mt-1.5">
                     {regErrors.email}
@@ -847,57 +641,19 @@ export default function ServicesContent({
                 <label htmlFor="reg-phone" className="block text-xs sm:text-sm font-medium text-black mb-2">
                   Phone <span className="text-[#F73C5C]">*</span>
                 </label>
-                <div className="flex rounded-md overflow-hidden bg-[#F6F9FE] border border-[#CBD5E1] focus-within:border-[#0B3B8C] focus-within:ring-2 focus-within:ring-[#0B3B8C]/20 transition-colors">
-                  <input
-                    id="reg-phone"
-                    type="tel"
-                    maxLength={12}
-                    placeholder="Enter Phone No."
-                    aria-label="Phone Number"
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value.replace(/[^\d+]/g, ''));
-                      resetPhoneOtpState();
-                      clearRegError('phone');
-                    }}
-                    className="min-w-0 flex-1 px-4 py-3 bg-transparent text-black placeholder-[#64748B] text-xs sm:text-sm outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={phoneOtpSending}
-                    onClick={handleGetPhoneOtp}
-                    className="px-3.5 sm:px-4 bg-[#F73C5C] text-xs sm:text-sm font-semibold text-white disabled:opacity-60 transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
-                  >
-                    {phoneOtpSending
-                      ? 'Sending...'
-                      : phoneOtpVerified
-                        ? 'Verified'
-                        : phoneOtpSent
-                          ? 'OTP Sent'
-                          : 'Get OTP'}
-                  </button>
-                </div>
-                {phoneOtpSent && (
-                  <OtpInputRow
-                    id="reg-phone-otp"
-                    label="Phone OTP"
-                    value={phoneOtp}
-                    isVerified={phoneOtpVerified}
-                    isVerifying={phoneOtpVerifying}
-                    isResending={phoneOtpSending}
-                    cooldown={phoneCooldown}
-                    statusMessage={phoneOtpStatus}
-                    previewMode={phonePreviewMode}
-                    previewOtp={phonePreviewOtp}
-                    error={phoneOtpError}
-                    onChange={(digits) => {
-                      setPhoneOtp(digits);
-                      setPhoneOtpError('');
-                    }}
-                    onVerify={handleVerifyPhoneOtp}
-                    onResend={handleGetPhoneOtp}
-                  />
-                )}
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  maxLength={12}
+                  placeholder="Enter Phone No."
+                  aria-label="Phone Number"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value.replace(/[^\d+]/g, ''));
+                    clearRegError('phone');
+                  }}
+                  className="w-full px-4 py-3 rounded-md bg-[#F6F9FE] border border-[#CBD5E1] text-black placeholder-[#64748B] text-xs sm:text-sm outline-none focus:border-[#0B3B8C] focus:ring-2 focus:ring-[#0B3B8C]/20 transition-colors"
+                />
                 {regErrors.phone && (
                   <p role="alert" className="text-xs text-red-600 mt-1.5">
                     {regErrors.phone}
@@ -1192,9 +948,10 @@ export default function ServicesContent({
               <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
                 <button
                   type="submit"
-                  className="px-8 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
+                  disabled={isRegisterSubmitting}
+                  className="px-8 py-2.5 rounded-md bg-[#F73C5C] disabled:opacity-60 text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed shadow-md"
                 >
-                  Submit
+                  {isRegisterSubmitting ? 'Submitting...' : 'Submit'}
                 </button>
                 <button
                   type="button"
@@ -1457,12 +1214,23 @@ export default function ServicesContent({
                   </div>
                 </div>
 
+                {scheduleSubmitError && (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    className="px-4 py-3 rounded-md bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
+                  >
+                    {scheduleSubmitError}
+                  </div>
+                )}
+
                 <div className="flex justify-center pt-4">
                   <button
                     type="submit"
-                    className="px-12 py-2.5 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
+                    disabled={isScheduleSubmitting}
+                    className="px-12 py-2.5 rounded-md bg-[#F73C5C] disabled:opacity-60 text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed shadow-md"
                   >
-                    Submit
+                    {isScheduleSubmitting ? 'Submitting...' : 'Submit'}
                   </button>
                 </div>
               </form>
