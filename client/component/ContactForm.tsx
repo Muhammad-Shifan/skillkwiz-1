@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { sendContactMail } from '@/lib/mailApi';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -10,9 +11,12 @@ export default function ContactForm() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setError('');
     setSubmitted(false);
 
@@ -22,6 +26,19 @@ export default function ContactForm() {
     }
     if (!EMAIL_REGEX.test(email.trim())) {
       setError('Please enter a valid email address.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await sendContactMail({
+      name: name.trim(),
+      email: email.trim(),
+      message: message.trim(),
+    });
+    setIsSubmitting(false);
+
+    if (!result.success) {
+      setError(result.message || 'Failed to send your message. Please try again.');
       return;
     }
 
@@ -97,9 +114,10 @@ export default function ContactForm() {
 
       <button
         type="submit"
-        className="w-full py-3 rounded-md bg-[#F73C5C] text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer shadow-md"
+        disabled={isSubmitting}
+        className="w-full py-3 rounded-md bg-[#F73C5C] disabled:opacity-60 text-white font-semibold text-sm transition-transform duration-200 ease-out hover:scale-[1.03] cursor-pointer disabled:cursor-not-allowed shadow-md"
       >
-        Send Message
+        {isSubmitting ? 'Sending...' : 'Send Message'}
       </button>
     </form>
   );

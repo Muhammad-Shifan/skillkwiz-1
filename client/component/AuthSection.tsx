@@ -498,7 +498,7 @@ export default function AuthSection() {
                   <span>Remember me</span>
                 </label>
                 <Link
-                  href="/forgot-password"
+                  href={`/services?view=forgot-password&role=${role}`}
                   className="text-white/95 hover:underline"
                 >
                   Forgot Password?

@@ -23,10 +23,18 @@ import {
   saveAuthSession,
   type SkillKwizUser,
 } from '@/lib/authSession';
+import { sendEmailOtp, verifyEmailOtp } from '@/lib/otpApi';
+import { sendWelcomeMail } from '@/lib/mailApi';
 
-export default function ServicesContent() {
+export default function ServicesContent({
+  initialView,
+  initialRole,
+}: {
+  initialView?: 'forgot-password';
+  initialRole?: UserRole;
+}) {
   const [step, setStep] = useState<ServiceStep>('login');
-  const [role, setRole] = useState<UserRole>('employee');
+  const [role, setRole] = useState<UserRole>(initialRole ?? 'employee');
   const [loginResetTrigger, setLoginResetTrigger] = useState(0);
   const [cameFromRegistration, setCameFromRegistration] = useState(false);
   const [isPrefilledFromHome, setIsPrefilledFromHome] = useState(false);
@@ -38,6 +46,17 @@ export default function ServicesContent() {
   const [regEmail, setRegEmail] = useState('');
 
   useEffect(() => {
+    if (initialView === 'forgot-password') {
+      if (initialRole === 'employer') {
+        setRole('employer');
+      } else {
+        setRole('employee');
+      }
+      setStep('login');
+      scrollToTop();
+      return;
+    }
+
     const pendingDraft = getPendingRegistration();
     if (pendingDraft) {
       setRole(pendingDraft.role);
@@ -76,7 +95,7 @@ export default function ServicesContent() {
     } else {
       setStep('schedule');
     }
-  }, []);
+  }, [initialView, initialRole]);
   const [phone, setPhone] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
@@ -242,26 +261,21 @@ export default function ServicesContent() {
     setEmailOtpError('');
     setEmailOtpSending(true);
     try {
-      const res = await fetch('/api/otp/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ channel: 'email', target: regEmail.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
+      const result = await sendEmailOtp(regEmail.trim(), 'signup');
+      if (!result.success) {
         setRegErrors((prev) => ({
           ...prev,
-          email: data.message || 'Failed to send email OTP.',
+          email: result.message || 'Failed to send email OTP.',
         }));
         return;
       }
       setEmailOtpSent(true);
       setEmailOtp('');
-      setEmailChallengeToken(data.challengeToken ?? null);
-      setEmailPreviewMode(data.mode === 'preview');
-      setEmailPreviewOtp(data.previewOtp ?? null);
-      setEmailOtpStatus(data.message || 'OTP sent to your email.');
-      setEmailCooldown(30);
+      setEmailChallengeToken(null);
+      setEmailPreviewMode(false);
+      setEmailPreviewOtp(null);
+      setEmailOtpStatus(result.message || 'OTP sent to your email.');
+      setEmailCooldown(60);
     } catch {
       setRegErrors((prev) => ({
         ...prev,
@@ -281,19 +295,9 @@ export default function ServicesContent() {
     setEmailOtpError('');
     setEmailOtpVerifying(true);
     try {
-      const res = await fetch('/api/otp/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          channel: 'email',
-          target: regEmail.trim(),
-          otp: emailOtp,
-          challengeToken: emailChallengeToken,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.verified) {
-        setEmailOtpError(data.message || 'Invalid OTP. Please try again.');
+      const result = await verifyEmailOtp(regEmail.trim(), emailOtp, 'signup');
+      if (!result.success) {
+        setEmailOtpError(result.message || 'Invalid OTP. Please try again.');
         return;
       }
       setEmailOtpVerified(true);
@@ -477,6 +481,11 @@ export default function ServicesContent() {
       setIsPrefilledFromHome(false);
       saveAuthSession(registeredUser);
       setActiveSessionUser(registeredUser);
+      void sendWelcomeMail({
+        email: registeredUser.email,
+        name: registeredUser.fullName,
+        role: registeredUser.role,
+      });
       setShowRegistrationSuccess(true);
     }
   };
@@ -623,6 +632,9 @@ export default function ServicesContent() {
         {step === 'login' && (
           <LoginCard
             role={role}
+            initialAuthMode={
+              initialView === 'forgot-password' ? 'forgot-email' : 'login'
+            }
             resetTrigger={loginResetTrigger}
             onRoleChange={handleRoleChange}
             onLoginSuccess={(email) => {

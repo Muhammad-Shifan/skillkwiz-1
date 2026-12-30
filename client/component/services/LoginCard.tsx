@@ -10,9 +10,11 @@ import {
 } from '@/component/services/authRecovery';
 import { EMAIL_REGEX } from '@/component/services/constants';
 import type { UserRole } from '@/component/services/types';
+import { sendPasswordChangedMail } from '@/lib/mailApi';
 
 interface LoginCardProps {
   role: UserRole;
+  initialAuthMode?: AuthMode;
   resetTrigger?: number;
   onRoleChange: (newRole: UserRole) => void;
   onLoginSuccess: (email: string) => void;
@@ -48,12 +50,13 @@ function EyeIcon() {
 
 export default function LoginCard({
   role,
+  initialAuthMode = 'login',
   resetTrigger = 0,
   onRoleChange,
   onLoginSuccess,
   onGoToSignUp,
 }: LoginCardProps) {
-  const [authMode, setAuthMode] = useState<AuthMode>('login');
+  const [authMode, setAuthMode] = useState<AuthMode>(initialAuthMode);
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -89,6 +92,14 @@ export default function LoginCard({
     setIsSubmitting(false);
     setOtpCooldown(0);
   };
+
+  useEffect(() => {
+    if (initialAuthMode === 'forgot-email') {
+      clearRecoveryState();
+      setLoginError('');
+      setAuthMode('forgot-email');
+    }
+  }, [initialAuthMode]);
 
   useEffect(() => {
     if (resetTrigger === 0) return;
@@ -188,7 +199,7 @@ export default function LoginCard({
     setRecoveryOtp('');
     setPreviewMode(Boolean(result.previewMode));
     setPreviewOtp(result.previewOtp ?? null);
-    setOtpCooldown(30);
+    setOtpCooldown(60);
     setAuthMode('forgot-otp');
   };
 
@@ -279,6 +290,12 @@ export default function LoginCard({
       setRecoveryError(result.message || 'Unable to reset password.');
       return;
     }
+
+    const trimmedEmail = recoveryEmail.trim();
+    void sendPasswordChangedMail({
+      email: trimmedEmail,
+      name: trimmedEmail.split('@')[0],
+    });
 
     setAuthMode('forgot-success');
   };

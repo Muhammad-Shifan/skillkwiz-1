@@ -1,3 +1,4 @@
+import { sendEmailOtp, verifyEmailOtp } from '@/lib/otpApi';
 import { EMAIL_REGEX } from './constants';
 import type { UserRole } from './types';
 
@@ -56,8 +57,6 @@ export async function requestPasswordOtp({
     return { ok: false, message: 'Please enter a valid email address.' };
   }
 
-  await delay(250);
-
   if (
     normalized.endsWith('.invalid') ||
     normalized.startsWith('unregistered@') ||
@@ -69,18 +68,20 @@ export async function requestPasswordOtp({
     };
   }
 
-  const previewMode = !process.env.NEXT_PUBLIC_OTP_PROVIDER_ENABLED;
-  const previewOtp = previewMode
-    ? Math.floor(100000 + Math.random() * 900000).toString()
-    : undefined;
+  const result = await sendEmailOtp(normalized, 'forgot_password');
+  if (!result.success) {
+    return {
+      ok: false,
+      message: result.message || 'Unable to send OTP.',
+    };
+  }
 
-  return { ok: true, previewMode, previewOtp };
+  return { ok: true, previewMode: false };
 }
 
 export async function verifyPasswordOtp({
   email,
   otp,
-  expectedOtp,
 }: VerifyOtpParams): Promise<AuthRecoveryResult> {
   if (!email.trim() || !EMAIL_REGEX.test(email.trim())) {
     return { ok: false, message: 'Invalid email address.' };
@@ -90,12 +91,11 @@ export async function verifyPasswordOtp({
     return { ok: false, message: 'Please enter a valid 6-digit OTP.' };
   }
 
-  await delay(250);
-
-  if (expectedOtp && otp !== expectedOtp) {
+  const result = await verifyEmailOtp(email.trim(), otp, 'forgot_password');
+  if (!result.success) {
     return {
       ok: false,
-      message: 'Incorrect OTP. Please check the code and try again.',
+      message: result.message || 'Incorrect OTP. Please check the code and try again.',
     };
   }
 
