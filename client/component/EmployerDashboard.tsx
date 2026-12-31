@@ -22,6 +22,8 @@ import {
   type SkillKwizUser,
 } from '@/lib/authSession';
 import { sendEmployerAssessmentRequestMail } from '@/lib/mailApi';
+import { appendEmployerRequest } from '@/lib/dashboardStorage';
+import { generateResumeId, saveResumeFile } from '@/lib/resumeFileStore';
 import type {
   Candidate,
   DashboardTab,
@@ -437,6 +439,32 @@ export default function EmployerDashboard({
           result.message || 'Failed to submit assessment request. Please try again.'
         );
         return;
+      }
+
+      try {
+        const skillParts: string[] = [];
+        if (jobFamily.trim()) skillParts.push(`Job Family: ${jobFamily.trim()}`);
+        if (skillsFamily.trim()) skillParts.push(`Skills Family: ${skillsFamily.trim()}`);
+        if (selectedSkills.length > 0) skillParts.push(`Skills: ${selectedSkills.join(', ')}`);
+
+        let resumeId: string | undefined;
+        if (candResume) {
+          resumeId = generateResumeId();
+          void saveResumeFile(resumeId, candResume);
+        }
+
+        appendEmployerRequest({
+          candidateName: fullName,
+          candidateEmail: candEmail.trim(),
+          candidatePhone: candPhone.trim(),
+          idType: candIdType,
+          resumeId,
+          resumeFileName: candResume?.name,
+          selectedSkills: skillParts.length > 0 ? skillParts.join(' | ') : 'Not provided',
+          employerEmail: employerEmail || 'Not provided',
+        });
+      } catch {
+        // Non-blocking demo storage write
       }
 
       const newCandidate: Candidate = {

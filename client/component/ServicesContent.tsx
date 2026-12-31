@@ -27,6 +27,11 @@ import {
   sendScheduleAssessmentMail,
   sendSignupConfirmationMail,
 } from '@/lib/mailApi';
+import {
+  appendRegistration,
+  appendScheduledAssessment,
+} from '@/lib/dashboardStorage';
+import { generateResumeId, saveResumeFile } from '@/lib/resumeFileStore';
 
 export default function ServicesContent({
   initialView,
@@ -285,6 +290,29 @@ export default function ServicesContent({
       setIsPrefilledFromHome(false);
       saveAuthSession(registeredUser);
       setActiveSessionUser(registeredUser);
+      try {
+        let resumeId: string | undefined;
+        let resumeFileName: string | undefined;
+
+        if (role === 'employee' && resumeFile) {
+          resumeId = generateResumeId();
+          resumeFileName = resumeFile.name;
+          void saveResumeFile(resumeId, resumeFile);
+        }
+
+        appendRegistration({
+          name: registeredUser.fullName,
+          email: registeredUser.email,
+          role: registeredUser.role,
+          company: registeredUser.companyName,
+          department: registeredUser.department,
+          phone: registeredUser.phone,
+          resumeId,
+          resumeFileName,
+        });
+      } catch {
+        // Non-blocking demo storage write
+      }
       setShowRegistrationSuccess(true);
     }
   };
@@ -435,6 +463,22 @@ export default function ServicesContent({
           result.message || 'Failed to schedule assessment. Please try again.'
         );
         return;
+      }
+
+      try {
+        appendScheduledAssessment({
+          candidateName: candidateName || 'Not provided',
+          candidateEmail: candidateEmail || 'Not provided',
+          employer: selectedEmployer,
+          authorizedSkills: EMPLOYER_ASSESSMENTS[selectedEmployer] || 'Not provided',
+          country,
+          zipCode,
+          testingCentre: centre,
+          date,
+          time,
+        });
+      } catch {
+        // Non-blocking demo storage write
       }
 
       setShowThankYouModal(true);

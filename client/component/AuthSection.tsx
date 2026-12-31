@@ -11,6 +11,7 @@ import {
   splitFullName,
 } from '@/lib/authSession';
 import { sendSignupConfirmationMail } from '@/lib/mailApi';
+import { appendRegistration } from '@/lib/dashboardStorage';
 
 export default function AuthSection() {
   const router = useRouter();
@@ -140,6 +141,18 @@ export default function AuthSection() {
       phone: digitsOnly,
     });
     setIsSubmitting(false);
+
+    try {
+      appendRegistration({
+        name: fullName.trim(),
+        email: email.trim(),
+        role,
+        company: role === 'employer' ? companyName.trim() : undefined,
+        phone: digitsOnly,
+      });
+    } catch {
+      // Non-blocking demo storage write
+    }
 
     clearAuthSession();
     savePendingRegistration({

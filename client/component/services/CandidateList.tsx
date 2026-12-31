@@ -3,8 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
+  ALL_FILTER_SKILLS,
+  JOB_FAMILY_SKILLS,
+  type JobFamilyKey,
+} from '@/lib/candidateSeedData';
+import {
   FILTER_GENDERS,
-  FILTER_SKILLS,
   JOB_FAMILIES,
 } from '@/component/services/constants';
 import type { Candidate } from '@/component/services/types';
@@ -71,6 +75,26 @@ export default function CandidateList({
       prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
     );
   };
+
+  const handleJobFamilyFilterChange = (nextJobFamily: string) => {
+    setSearchJobFamily(nextJobFamily);
+    setAppliedSearch((prev) => ({
+      ...prev,
+      jobFamily: nextJobFamily,
+    }));
+
+    if (nextJobFamily && nextJobFamily in JOB_FAMILY_SKILLS) {
+      const allowedSkills = JOB_FAMILY_SKILLS[nextJobFamily as JobFamilyKey];
+      setSelectedFilterSkills((prev) =>
+        prev.filter((skill) => allowedSkills.includes(skill))
+      );
+    }
+  };
+
+  let displayedSkills: string[] = ALL_FILTER_SKILLS;
+  if (searchJobFamily && searchJobFamily in JOB_FAMILY_SKILLS) {
+    displayedSkills = JOB_FAMILY_SKILLS[searchJobFamily as JobFamilyKey];
+  }
 
   const handleCandidateSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,7 +193,7 @@ export default function CandidateList({
             <select
               aria-label="Filter by Job Family"
               value={searchJobFamily}
-              onChange={(e) => setSearchJobFamily(e.target.value)}
+              onChange={(e) => handleJobFamilyFilterChange(e.target.value)}
               className="w-full bg-transparent text-[#1E293B] text-xs sm:text-sm outline-none cursor-pointer"
             >
               <option value="">Job Family</option>
@@ -232,8 +256,14 @@ export default function CandidateList({
               <h3 className="text-sm font-semibold text-[#1E293B] mb-2.5">
                 Skills
               </h3>
-              <div className="flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-2">
-                {FILTER_SKILLS.map((skill) => (
+              <div
+                className={
+                  searchJobFamily
+                    ? 'flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-2'
+                    : 'flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-2 max-h-60 overflow-y-auto pr-1'
+                }
+              >
+                {displayedSkills.map((skill) => (
                   <label
                     key={skill}
                     className="flex items-center gap-2.5 text-xs sm:text-sm text-[#1E293B] cursor-pointer"
